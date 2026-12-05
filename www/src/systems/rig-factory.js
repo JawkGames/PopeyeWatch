@@ -33,15 +33,6 @@ export function createPopeyeRig(scene, x, y, depth = 80) {
 
   root.add([foamRing, aura, rig]);
 
-  // Pipo dumanı halkaları (havuz)
-  const smokePuffs = [];
-  for (let i = 0; i < 4; i++) {
-    const p = scene.add.image(x, y - 130, CONFIG.atlasKey, 'fx_smoke')
-      .setDepth(depth + 2)
-      .setAlpha(0);
-    smokePuffs.push({ sprite: p, age: i * 0.45, maxAge: 1.8 });
-  }
-
   let isSpinach = false;
   let poseTimer = 0;
   let currentPose = 'idle'; // idle | move | catch | sad | punch
@@ -199,30 +190,9 @@ export function createPopeyeRig(scene, x, y, depth = 80) {
       } else {
         aura.alpha = Math.max(0, aura.alpha - dt * 3);
       }
-
-      // Pipo dumanı halkaları
-      // Duman, o anki karedeki pipo ağzından çıkar
-      const tip = CONFIG.popeyePipeTip[sprite.frame.name] || CONFIG.popeyePipeTip.popeye_idle;
-      const tipDx = (tip[0] - sprite.frame.width / 2) * sprite.scaleX;
-      const pipeWorldX = root.x + (sprite.flipX ? -tipDx : tipDx);
-      const pipeWorldY = root.y + sprite.y - (sprite.frame.height - tip[1]) * sprite.scaleY - 6 + bob;
-      for (const puff of smokePuffs) {
-        puff.age += dt;
-        if (puff.age >= puff.maxAge) {
-          puff.age = 0;
-          puff.sprite.setPosition(pipeWorldX, pipeWorldY);
-          puff.sprite.setScale(0.32);
-        }
-        const t = puff.age / puff.maxAge;
-        puff.sprite.x += dt * (20 + t * 18);
-        puff.sprite.y -= dt * 34;
-        puff.sprite.setScale(0.32 + t * 0.78);
-        puff.sprite.setAlpha(Math.sin(t * Math.PI) * 0.65);
-      }
     },
 
     destroy() {
-      for (const p of smokePuffs) p.sprite.destroy();
       root.destroy();
     }
   };
