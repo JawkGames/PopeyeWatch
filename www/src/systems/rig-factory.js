@@ -46,10 +46,11 @@ export function createPopeyeRig(scene, x, y, depth = 80) {
   let poseTimer = 0;
   let currentPose = 'idle'; // idle | move | catch | sad | punch
   let targetTilt = 0;
+  let isReady = false; // bulunduğu şeride eşya düşüyor: kollar yukarıda bekler
 
   const syncBaseFrame = () => {
     sprite.setFlipX(false);
-    sprite.setFrame(isSpinach ? 'popeye_spinach' : 'popeye_idle');
+    sprite.setFrame(isReady ? 'popeye_catch' : (isSpinach ? 'popeye_spinach' : 'popeye_idle'));
     currentPose = 'idle';
   };
 
@@ -63,9 +64,15 @@ export function createPopeyeRig(scene, x, y, depth = 80) {
       root.setPosition(nx, ny);
     },
 
+    setReady(ready) {
+      if (ready === isReady) return;
+      isReady = ready;
+      if (currentPose === 'idle') syncBaseFrame();
+    },
+
     onMove(dir) {
       targetTilt = dir * 0.14;
-      if (currentPose !== 'punch' && currentPose !== 'catch') {
+      if (currentPose !== 'punch' && currentPose !== 'catch' && !isReady) {
         currentPose = 'move';
         poseTimer = 0.22;
         sprite.setFlipX(false);
@@ -85,7 +92,7 @@ export function createPopeyeRig(scene, x, y, depth = 80) {
 
     onCatch() {
       currentPose = 'catch';
-      poseTimer = 0.34;
+      poseTimer = 0.2;
       sprite.setFlipX(false);
       sprite.setFrame('popeye_catch');
       scene.tweens.killTweensOf(rig);

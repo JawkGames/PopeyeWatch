@@ -5,7 +5,7 @@
  */
 
 export const CONFIG = {
-  surum: '2.0.1',
+  surum: '2.1.0',
   gameTitle: 'POPEYE WATCH',
   atlasKey: 'popeye-atlas',
   assetsManifest: 'assets/manifest.json',
@@ -38,6 +38,13 @@ export const CONFIG = {
     waterSplashY: 912,
     oliveThrowX: 350,
     oliveThrowY: 315,
+    blutoThrowX: 360,
+    blutoThrowY: 560,
+    // Eşya hedef şeride erken varır, sonra neredeyse dik düşer (nereye düşeceği belli olsun)
+    approachCurve: 2.6,
+    // Şeritteki eşya bu ilerlemeyi geçince Popeye kollarını kaldırır
+    readyProgress: 0.5,
+    catchHalfWidth: 112,
     blutoX: 295,
     blutoY: 675,
     moveTweenMs: 125,
@@ -85,6 +92,7 @@ export const CONFIG = {
   items: {
     bottle: {
       id: 'bottle',
+      thrower: 'olive',
       frame: 'item_bottle',
       points: 10,
       missPenalty: 1,
@@ -103,6 +111,7 @@ export const CONFIG = {
     },
     pineapple: {
       id: 'pineapple',
+      thrower: 'olive',
       frame: 'item_pineapple',
       points: 15,
       missPenalty: 1,
@@ -121,24 +130,26 @@ export const CONFIG = {
     },
     hammer: {
       id: 'hammer',
+      thrower: 'bluto',
       frame: 'item_hammer',
-      points: 20,
-      missPenalty: 1,
-      dodgeBonus: 0,
-      isHarmful: false,
+      points: 0,
+      missPenalty: 0,
+      dodgeBonus: 10,
+      isHarmful: true,
       isSpinach: false,
       flightDurationMs: 2100,
       arcHeight: 230,
       bounceAmp: 0,
       bounceFreq: 0,
       spinSpeed: 6.2,
-      weight: 20,
-      catchSfx: 'catch_hammer',
+      weight: 14,
+      catchSfx: 'bomb_hit',
       particleColor: 0xd9e8ff,
       scale: 0.96
     },
     anchor: {
       id: 'anchor',
+      thrower: 'olive',
       frame: 'item_anchor',
       points: 30,
       missPenalty: 1,
@@ -157,6 +168,7 @@ export const CONFIG = {
     },
     spinach: {
       id: 'spinach',
+      thrower: 'olive',
       frame: 'item_spinach',
       points: 25,
       missPenalty: 0,
@@ -175,6 +187,7 @@ export const CONFIG = {
     },
     bomb: {
       id: 'bomb',
+      thrower: 'bluto',
       frame: 'item_bomb',
       points: 0,
       missPenalty: 0,

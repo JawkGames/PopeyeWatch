@@ -29,11 +29,12 @@ export class HarborBackdrop {
       .setDepth(0)
       .setDisplaySize(3920, 1460);
 
-    // Deniz derinliği tabanı (ön dalga katmanının altında kalan alan için)
-    this.seaDepthFill = this.scene.add.image(CONFIG.designWidth / 2, 1180, CONFIG.atlasKey, 'env_wave_front')
-      .setDepth(20)
-      .setDisplaySize(3920, 560)
-      .setFlipY(true);
+    // Deniz derinliği tabanı: dalga katmanlarının alt kenarı görünmesin diye
+    // her katmanın altı kendi alt kenar rengiyle doldurulur
+    const seaFill = (y, color, depth) => this.scene.add.graphics().setDepth(depth)
+      .fillStyle(color, 1).fillRect(-1000, y, 3920, 1500 - y);
+    seaFill(903, 0x08a2c9, 63);  // orta dalganın alt kenarını örter
+    seaFill(1020, 0x044073, 95); // ön dalganın altı
 
     // Yumuşak haleli stilize güneş
     this.sun = this.scene.add.image(1490, 200, CONFIG.atlasKey, 'env_sun')

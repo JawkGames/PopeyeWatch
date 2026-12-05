@@ -115,6 +115,9 @@ export class GameScene extends Phaser.Scene {
       const shadow = this.add.image(0, CONFIG.lanes.waterSplashY, CONFIG.atlasKey, 'fx_shadow')
         .setDepth(68)
         .setVisible(false);
+      const marker = this.add.image(0, CONFIG.lanes.waterSplashY, CONFIG.atlasKey, 'fx_foam_ring')
+        .setDepth(69)
+        .setVisible(false);
       const sprite = this.add.image(0, 0, CONFIG.atlasKey, 'item_bottle')
         .setDepth(84)
         .setVisible(false);
@@ -122,6 +125,7 @@ export class GameScene extends Phaser.Scene {
         active: false,
         sprite,
         shadow,
+        marker,
         def: null,
         lane: 0,
         startX: 0,
@@ -373,26 +377,27 @@ export class GameScene extends Phaser.Scene {
   }
 
   // --- EŞYA ÜRETME (OBJECT POOLING + VERİ TABANLI TABLO) ---
-  _pickItemDef(diff, forceNonBomb = false) {
-    if (!forceNonBomb && Math.random() < diff.bombChance) {
-      return CONFIG.items.bomb;
-    }
-
-    const pool = Object.values(CONFIG.items).filter((it) => {
-      if (it.isHarmful) return false;
-      // Ispanak zaten aktifse tekrar üretme
-      if (it.isSpinach && this.spinachTimerMs > 0) return false;
-      return true;
-    });
-
-    let totalWeight = 0;
-    for (const it of pool) totalWeight += it.weight;
-    let roll = Math.random() * totalWeight;
+  /** Ağırlıklı rastgele seçim (tek ortak fonksiyon). */
+  _weightedPick(pool, fallback) {
+    let total = 0;
+    for (const it of pool) total += it.weight;
+    let roll = Math.random() * total;
     for (const it of pool) {
       roll -= it.weight;
       if (roll <= 0) return it;
     }
-    return CONFIG.items.bottle;
+    return fallback;
+  }
+
+  _pickItemDef(diff, forceNonBomb = false) {
+    const all = Object.values(CONFIG.items);
+    // Zararlı eşyalar (çekiç, bomba): Bluto atar, kaçmak gerekir
+    if (!forceNonBomb && Math.random() < diff.bombChance * 1.5) {
+      return this._weightedPick(all.filter((it) => it.isHarmful), CONFIG.items.bomb);
+    }
+    // Ispanak zaten aktifse tekrar üretme
+    const pool = all.filter((it) => !it.isHarmful && !(it.isSpinach && this.spinachTimerMs > 0));
+    return this._weightedPick(pool, CONFIG.items.bottle);
   }
 
   _spawnItem(laneIndex = null, forcedDef = null, isRain = false) {
@@ -403,8 +408,9 @@ export class GameScene extends Phaser.Scene {
     const def = forcedDef || this._pickItemDef(diff, isRain && Math.random() < 0.72);
     const lane = laneIndex !== null ? laneIndex : Phaser.Math.Between(0, CONFIG.lanes.count - 1);
 
-    const startX = isRain ? CONFIG.lanes.xPositions[lane] - 90 : CONFIG.lanes.oliveThrowX;
-    const startY = isRain ? 150 : CONFIG.lanes.oliveThrowY;
+    const byBluto = def.thrower === 'bluto';
+    const startX = isRain ? CONFIG.lanes.xPositions[lane] - 90 : (byBluto ? CONFIG.lanes.blutoThrowX : CONFIG.lanes.oliveThrowX);
+    const startY = isRain ? 150 : (byBluto ? CONFIG.lanes.blutoThrowY : CONFIG.lanes.oliveThrowY);
     const targetX = CONFIG.lanes.xPositions[lane];
     const targetY = CONFIG.lanes.waterSplashY;
 
@@ -431,8 +437,23 @@ export class GameScene extends Phaser.Scene {
     slot.shadow.setAlpha(0.15);
     slot.shadow.setVisible(true);
 
+    // Düşeceği şeridi baştan gösteren işaret (iyi eşya: sarı, zararlı: kırmızı)
+    slot.marker.setPosition(targetX, CONFIG.lanes.waterSplashY + 6);
+    slot.marker.setTint(def.isHarmful ? 0xff4d4d : 0xffe66b);
+    slot.marker.setVisible(true);
+
     if (!isRain) {
-      this.olive.playThrow();
+      if (byBluto) {
+        // Zararlı eşyayı Bluto fırlatır
+        if (this.blutoState === 'idle') {
+          this.bluto.setState('slam');
+          this.time.delayedCall(380, () => {
+            if (this.blutoState === 'idle') this.bluto.setState('idle');
+          });
+        }
+      } else {
+        this.olive.playThrow();
+      }
       audioSystem.playSfx('throw');
     }
     return true;
@@ -845,6 +866,7 @@ export class GameScene extends Phaser.Scene {
     slot.active = false;
     slot.sprite.setVisible(false);
     slot.shadow.setVisible(false);
+    slot.marker.setVisible(false);
   }
 
   _emitParticles(x, y, count, opts) {
@@ -984,7 +1006,7 @@ export class GameScene extends Phaser.Scene {
       {
         title: t('tut_step_2_title'),
         body: t('tut_step_2_body'),
-        icons: ['item_bottle', 'item_pineapple', 'item_hammer', 'item_anchor', 'item_spinach']
+        icons: ['item_bottle', 'item_pineapple', 'item_anchor', 'item_spinach']
       },
       {
         title: t('tut_step_3_title'),
@@ -1130,6 +1152,8 @@ export class GameScene extends Phaser.Scene {
     const catchY = CONFIG.lanes.catchY;
     const isSpinach = this.spinachTimerMs > 0;
 
+    let incomingGood = false;
+
     for (const slot of this.itemPool) {
       if (!slot.active) continue;
       const def = slot.def;
@@ -1149,7 +1173,8 @@ export class GameScene extends Phaser.Scene {
         y = slot.sprite.y + (dy / dist) * Math.min(step, dist);
       } else {
         // Parabolik kavisli düşüş
-        x = Phaser.Math.Linear(slot.startX, slot.targetX, prog);
+        // Yatayda hedef şeride erken varır, sonra neredeyse dik düşer
+        x = Phaser.Math.Linear(slot.startX, slot.targetX, 1 - Math.pow(1 - Math.min(1, prog), CONFIG.lanes.approachCurve));
         const linearY = Phaser.Math.Linear(slot.startY, slot.targetY, prog);
         const arc = Math.sin(prog * Math.PI) * slot.arcHeight;
         // Ananas zıplama hareketi
@@ -1176,9 +1201,19 @@ export class GameScene extends Phaser.Scene {
       slot.shadow.setScale(0.24 + shadowRatio * 0.85);
       slot.shadow.setAlpha(0.12 + shadowRatio * 0.58);
 
+      // İşaret: eşya yaklaştıkça büyür ve belirginleşir
+      const near = Phaser.Math.Clamp(prog, 0, 1);
+      slot.marker.setScale(0.75 + near * 0.5, 0.8 + near * 0.45);
+      slot.marker.setAlpha(0.55 + near * 0.45 * (0.75 + Math.sin(this.timeSec * 14) * 0.25));
+
       // Yakalama çarpışma kontrolü (Popeye kayığının üstü)
-      const catchHalfW = isSpinach && !def.isHarmful ? 132 : 98;
-      if (y >= catchY - 58 && y <= catchY + 62 && Math.abs(x - this.popeyeX) <= catchHalfW) {
+      const catchHalfW = CONFIG.lanes.catchHalfWidth + (isSpinach && !def.isHarmful ? 34 : 0);
+      const overPopeye = Math.abs(x - this.popeyeX) <= catchHalfW;
+      // Popeye'ın bulunduğu yere iyi bir eşya düşüyorsa kollarını kaldırsın
+      if (!def.isHarmful && prog >= CONFIG.lanes.readyProgress && Math.abs(slot.targetX - this.popeyeX) <= catchHalfW) {
+        incomingGood = true;
+      }
+      if (y >= catchY - 70 && y <= catchY + 70 && overPopeye) {
         this._handleCatch(slot);
         continue;
       }
@@ -1188,6 +1223,8 @@ export class GameScene extends Phaser.Scene {
         this._handleWaterImpact(slot);
       }
     }
+
+    this.popeye.setReady(incomingGood);
   }
 
   _drawSpinachBar() {
