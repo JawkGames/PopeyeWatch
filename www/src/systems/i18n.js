@@ -36,14 +36,6 @@ export function setLang(code) {
   saveSystem.setSetting('lang', code);
 }
 
-/** Ayarlardaki dil butonu: listede bir sonraki dile geçer. */
-export function nextLang() {
-  const idx = LANGUAGES.findIndex((l) => l.code === getLang());
-  const next = LANGUAGES[(idx + 1) % LANGUAGES.length].code;
-  setLang(next);
-  return next;
-}
-
 export function t(key, vars = null) {
   const dict = getLangInfo().strings;
   let text = dict[key] !== undefined ? dict[key] : (BY_CODE[FALLBACK].strings[key] ?? key);

@@ -246,3 +246,6 @@ cd android
 - 16 dil: en, tr, es, fr, de, pt, ru, id, vi, ja, zh, ko, hi, ar, bn, ur (www/src/lang/<kod>.js, liste lang/index.js).
 - İlk açılışta cihaz dili seçilir (yoksa İngilizce); Ayarlar > Dil butonu sıradaki dile geçer.
 - Uzun çevirilerde buton yazıları otomatik küçülür.
+
+## v2.3.1
+- Ayarlar > Dil: 16 dilin ızgara halinde listelendiği seçim penceresi.
