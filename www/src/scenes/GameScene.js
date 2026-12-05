@@ -67,8 +67,8 @@ export class GameScene extends Phaser.Scene {
 
     // 1) Canlı liman arka planı + 3 karakter cutout rig'i
     this.backdrop = new HarborBackdrop(this);
-    this.olive = createOliveRig(this, 315, 298, 70);
-    this.bluto = createBlutoRig(this, 275, 515, 72);
+    this.olive = createOliveRig(this, CONFIG.lanes.oliveX, CONFIG.lanes.oliveY, 70);
+    this.bluto = createBlutoRig(this, CONFIG.lanes.blutoStandX, CONFIG.lanes.blutoStandY, 72);
     this.popeye = createPopeyeRig(this, this.popeyeX, CONFIG.lanes.boatY, 80);
 
     // 2) Nesne havuzlarını (Object Pools) oluştur

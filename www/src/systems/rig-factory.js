@@ -364,8 +364,9 @@ export function createBlutoRig(scene, x, y, depth = 72) {
 
     update(dt, timeSec) {
       if (state === 'idle') {
-        root.x = baseX + Math.sin(timeSec * 1.4) * 12;
-        root.y = baseY + Math.abs(Math.sin(timeSec * 2.8)) * -3;
+        // İskele sabit: Bluto yerinde durur, sadece nefes alır
+        root.x = baseX;
+        root.y = baseY;
         const breath = 1 + Math.sin(timeSec * 3.1) * 0.02;
         sprite.scaleY = breath;
         sprite.scaleX = 1 / Math.sqrt(breath);

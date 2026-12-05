@@ -5,7 +5,7 @@
  */
 
 export const CONFIG = {
-  surum: '2.1.0',
+  surum: '2.1.1',
   gameTitle: 'POPEYE WATCH',
   atlasKey: 'popeye-atlas',
   assetsManifest: 'assets/manifest.json',
@@ -36,10 +36,15 @@ export const CONFIG = {
     boatY: 858,
     catchY: 795,
     waterSplashY: 912,
-    oliveThrowX: 350,
-    oliveThrowY: 315,
+    // Olive üst kat döşemesinde, Bluto alt kat döşemesinde durur (iskele sabit, sallanmazlar)
+    oliveX: 235,
+    oliveY: 324,
+    blutoStandX: 275,
+    blutoStandY: 497,
+    oliveThrowX: 270,
+    oliveThrowY: 341,
     blutoThrowX: 360,
-    blutoThrowY: 560,
+    blutoThrowY: 542,
     // Eşya hedef şeride erken varır, sonra neredeyse dik düşer (nereye düşeceği belli olsun)
     approachCurve: 2.6,
     // Şeritteki eşya bu ilerlemeyi geçince Popeye kollarını kaldırır
