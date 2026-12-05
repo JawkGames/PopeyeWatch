@@ -201,9 +201,11 @@ export function createPopeyeRig(scene, x, y, depth = 80) {
       }
 
       // Pipo dumanı halkaları
-      const pipeOffsetX = sprite.flipX ? -46 : 48;
-      const pipeWorldX = root.x + pipeOffsetX;
-      const pipeWorldY = root.y - 134 + bob;
+      // Duman, o anki karedeki pipo ağzından çıkar
+      const tip = CONFIG.popeyePipeTip[sprite.frame.name] || CONFIG.popeyePipeTip.popeye_idle;
+      const tipDx = (tip[0] - sprite.frame.width / 2) * sprite.scaleX;
+      const pipeWorldX = root.x + (sprite.flipX ? -tipDx : tipDx);
+      const pipeWorldY = root.y + sprite.y - (sprite.frame.height - tip[1]) * sprite.scaleY - 6 + bob;
       for (const puff of smokePuffs) {
         puff.age += dt;
         if (puff.age >= puff.maxAge) {

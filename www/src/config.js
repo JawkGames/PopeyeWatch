@@ -5,7 +5,7 @@
  */
 
 export const CONFIG = {
-  surum: '2.1.3',
+  surum: '2.1.4',
   gameTitle: 'POPEYE WATCH',
   atlasKey: 'popeye-atlas',
   assetsManifest: 'assets/manifest.json',
@@ -32,6 +32,16 @@ export const CONFIG = {
   // 5 şeritli klasik Game & Watch yerleşimi (sol gemi 0..420 arası)
   // Ana menüde Popeye'ın durduğu yer (butonların solunda, açık denizde)
   menuPopeyeX: 712,
+
+  // Pipo ağzının (dumanın çıktığı yer) her Popeye karesindeki piksel konumu [x, y] (260x260 kare içinde)
+  popeyePipeTip: {
+    popeye_idle: [158, 36],
+    popeye_catch: [152, 48],
+    popeye_move: [191, 46],
+    popeye_punch: [154, 46],
+    popeye_sad: [190, 47],
+    popeye_spinach: [156, 45]
+  },
 
   lanes: {
     count: 5,
