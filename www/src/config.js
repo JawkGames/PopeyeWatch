@@ -5,7 +5,7 @@
  */
 
 export const CONFIG = {
-  surum: '2.1.1',
+  surum: '2.1.2',
   gameTitle: 'POPEYE WATCH',
   atlasKey: 'popeye-atlas',
   assetsManifest: 'assets/manifest.json',
@@ -50,6 +50,9 @@ export const CONFIG = {
     // Şeritteki eşya bu ilerlemeyi geçince Popeye kollarını kaldırır
     readyProgress: 0.5,
     catchHalfWidth: 112,
+    // Yakalama alanı: kaldırılmış ellerin üstünden kayığa kadar (eşya Popeye'a değdiği an yakalanır)
+    catchTopOffset: 215,
+    harmfulHalfWidth: 84,
     blutoX: 295,
     blutoY: 675,
     moveTweenMs: 125,
@@ -62,11 +65,12 @@ export const CONFIG = {
       id: 'normal',
       labelKey: 'mode_normal',
       descKey: 'mode_normal_desc',
-      speedMult: 0.9,
-      spawnRateMult: 0.92,
-      maxConcurrentBonus: 0,
-      blutoIntervalMult: 1.15,
-      bombMult: 0.85,
+      speedMult: 0.72,
+      spawnRateMult: 0.72,
+      maxConcurrentBonus: -1,
+      rainCountBonus: -1,
+      blutoIntervalMult: 1.5,
+      bombMult: 0.7,
       endlessScale: 0
     },
     hard: {

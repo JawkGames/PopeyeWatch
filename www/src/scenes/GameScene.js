@@ -369,10 +369,10 @@ export class GameScene extends Phaser.Scene {
     return {
       speedScale: tier.speedScale * this.modeCfg.speedMult * endlessBoost,
       spawnIntervalMs: Math.max(460, tier.spawnIntervalMs / (this.modeCfg.spawnRateMult * endlessBoost)),
-      maxConcurrent: Math.min(CONFIG.lanes.count, tier.maxConcurrent + this.modeCfg.maxConcurrentBonus),
+      maxConcurrent: Phaser.Math.Clamp(tier.maxConcurrent + this.modeCfg.maxConcurrentBonus, 1, CONFIG.lanes.count),
       bombChance: Math.min(0.32, tier.bombChance * this.modeCfg.bombMult),
       blutoIntervalMs: Math.max(6800, tier.blutoIntervalMs * this.modeCfg.blutoIntervalMult / Math.sqrt(endlessBoost)),
-      rainCount: Math.min(CONFIG.lanes.count, tier.rainCount)
+      rainCount: Phaser.Math.Clamp(tier.rainCount + (this.modeCfg.rainCountBonus || 0), 1, CONFIG.lanes.count)
     };
   }
 
@@ -1207,13 +1207,16 @@ export class GameScene extends Phaser.Scene {
       slot.marker.setAlpha(0.55 + near * 0.45 * (0.75 + Math.sin(this.timeSec * 14) * 0.25));
 
       // Yakalama çarpışma kontrolü (Popeye kayığının üstü)
-      const catchHalfW = CONFIG.lanes.catchHalfWidth + (isSpinach && !def.isHarmful ? 34 : 0);
+      const catchHalfW = def.isHarmful
+        ? CONFIG.lanes.harmfulHalfWidth
+        : CONFIG.lanes.catchHalfWidth + (isSpinach ? 34 : 0);
       const overPopeye = Math.abs(x - this.popeyeX) <= catchHalfW;
       // Popeye'ın bulunduğu yere iyi bir eşya düşüyorsa kollarını kaldırsın
-      if (!def.isHarmful && prog >= CONFIG.lanes.readyProgress && Math.abs(slot.targetX - this.popeyeX) <= catchHalfW) {
+      if (!def.isHarmful && prog >= CONFIG.lanes.readyProgress && Math.abs(slot.targetX - this.popeyeX) <= CONFIG.lanes.catchHalfWidth) {
         incomingGood = true;
       }
-      if (y >= catchY - 70 && y <= catchY + 70 && overPopeye) {
+      // Eşya Popeye'ın ellerine, kollarının arasına ya da gövdesine değdiği an yakalanır
+      if (y >= CONFIG.lanes.boatY - CONFIG.lanes.catchTopOffset && y <= catchY + 70 && overPopeye) {
         this._handleCatch(slot);
         continue;
       }
