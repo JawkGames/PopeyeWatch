@@ -54,14 +54,13 @@ export class HarborBackdrop {
       .setScale(0.92);
 
     // Sağda deniz feneri + dönen ışık huzmesi
-    this.lighthouseBeam = this.scene.add.image(1784, 514, CONFIG.atlasKey, 'env_lighthouse_beam')
+    this.lighthouseBeam = this.scene.add.image(1792, 572, CONFIG.atlasKey, 'env_lighthouse_beam')
       .setOrigin(0.02, 0.5)
       .setDepth(16)
       .setAlpha(0.75);
 
-    this.lighthouse = this.scene.add.image(1790, 628, CONFIG.atlasKey, 'env_lighthouse')
-      .setDepth(17)
-      .setScale(0.98);
+    this.lighthouse = this.scene.add.image(1790, 645, CONFIG.atlasKey, 'env_lighthouse')
+      .setDepth(17);
   }
 
   _buildCloudsAndGulls() {
@@ -138,7 +137,6 @@ export class HarborBackdrop {
 
   update(dt, timeSec) {
     if (this.sun) {
-      this.sun.rotation += dt * 0.08;
       this.sun.setScale(1.04 + Math.sin(timeSec * 1.4) * 0.03);
     }
 

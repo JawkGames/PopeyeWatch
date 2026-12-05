@@ -1223,9 +1223,12 @@ export class GameScene extends Phaser.Scene {
         y = linearY - arc - bounce;
 
         // Ispanak mıknatıs kontrolü (sadece yararlı eşyalar, bombalar çekilmez!)
-        if (isSpinach && !def.isHarmful && prog > 0.45) {
-          const distToPopeye = Phaser.Math.Distance.Between(x, y, this.popeyeX, catchY);
-          if (distToPopeye <= CONFIG.spinachMagnetRadius) {
+        if (isSpinach && !def.isHarmful && prog > 0.2) {
+          // Eliptik alan: yanlara aynı, yukarıya iki kat uzaktan çeker
+          const R = CONFIG.spinachMagnetRadius;
+          const nx = (x - this.popeyeX) / R;
+          const ny = (y - catchY) / (y < catchY ? R * CONFIG.spinachMagnetHeightMult : R);
+          if (nx * nx + ny * ny <= 1) {
             slot.magnetized = true;
           }
         }

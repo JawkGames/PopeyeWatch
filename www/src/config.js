@@ -5,7 +5,7 @@
  */
 
 export const CONFIG = {
-  surum: '2.2.0',
+  surum: '2.2.1',
   gameTitle: 'POPEYE WATCH',
   atlasKey: 'popeye-atlas',
   assetsManifest: 'assets/manifest.json',
@@ -19,6 +19,8 @@ export const CONFIG = {
   cleanSlateScores: [200, 500],
   spinachDurationMs: 8000,
   spinachMagnetRadius: 270,
+  // Mıknatıs yukarı doğru yarıçapın bu katı kadar uzaktan çeker
+  spinachMagnetHeightMult: 2,
   spinachMagnetStrength: 1350,
   spinachSpeedMultiplier: 1.55,
   spinachScoreMultiplier: 2,
