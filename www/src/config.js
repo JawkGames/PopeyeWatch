@@ -5,7 +5,7 @@
  */
 
 export const CONFIG = {
-  surum: '1.0.0',
+  surum: '1.1.0',
   gameTitle: 'POPEYE WATCH',
   atlasKey: 'popeye-atlas',
 
@@ -98,7 +98,7 @@ export const CONFIG = {
       weight: 34,
       catchSfx: 'catch_bottle',
       particleColor: 0x6ce5ff,
-      scale: 0.96
+      scale: 1.0
     },
     pineapple: {
       id: 'pineapple',
@@ -116,7 +116,7 @@ export const CONFIG = {
       weight: 26,
       catchSfx: 'catch_pineapple',
       particleColor: 0xffd13b,
-      scale: 0.98
+      scale: 1.0
     },
     hammer: {
       id: 'hammer',
@@ -134,7 +134,7 @@ export const CONFIG = {
       weight: 20,
       catchSfx: 'catch_hammer',
       particleColor: 0xd9e8ff,
-      scale: 0.96
+      scale: 1.0
     },
     anchor: {
       id: 'anchor',
@@ -170,7 +170,7 @@ export const CONFIG = {
       weight: 5,
       catchSfx: 'spinach_power',
       particleColor: 0x4cff72,
-      scale: 1.04
+      scale: 1.0
     },
     bomb: {
       id: 'bomb',
