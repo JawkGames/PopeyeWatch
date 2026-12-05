@@ -400,13 +400,49 @@ export class GameScene extends Phaser.Scene {
     return this._weightedPick(pool, CONFIG.items.bottle);
   }
 
+  /**
+   * Bir şeride düşecek eşyanın adil olup olmadığını kontrol eder:
+   * - İyi eşya ile zararlı eşya aynı şeride yakın zamanda düşmez.
+   * - Aynı anlarda düşen iyi eşyalar, oyuncunun yetişebileceği kadar yakın şeritlerdedir.
+   */
+  _isLaneFair(lane, def, landInMs) {
+    const L = CONFIG.lanes;
+    for (const o of this.itemPool) {
+      if (!o.active) continue;
+      const otherLand = o.durationMs - o.elapsedMs;
+      const gap = Math.abs(otherLand - landInMs);
+      if (o.lane === lane && def.isHarmful !== o.def.isHarmful && gap < L.sameLaneHarmfulGapMs) return false;
+      if (!def.isHarmful && !o.def.isHarmful && Math.abs(o.lane - lane) * L.reachMsPerLane > gap) return false;
+    }
+    return true;
+  }
+
+  /** Adil şeritlerden rastgele birini seçer; hiçbiri uygun değilse null döner. */
+  _pickFairLane(def, landInMs) {
+    const lanes = Phaser.Utils.Array.Shuffle([...Array(CONFIG.lanes.count).keys()]);
+    return lanes.find((ln) => this._isLaneFair(ln, def, landInMs)) ?? null;
+  }
+
   _spawnItem(laneIndex = null, forcedDef = null, isRain = false) {
     const slot = this.itemPool.find((p) => !p.active);
     if (!slot) return false;
 
     const diff = this._getCurrentDifficulty();
-    const def = forcedDef || this._pickItemDef(diff, isRain && Math.random() < 0.72);
-    const lane = laneIndex !== null ? laneIndex : Phaser.Math.Between(0, CONFIG.lanes.count - 1);
+    let def = forcedDef || this._pickItemDef(diff, isRain && Math.random() < 0.72);
+    const flightMs = (d) => (d.flightDurationMs / diff.speedScale) * (isRain ? 0.92 : 1);
+    let durationMs = flightMs(def);
+    let lane = laneIndex;
+    if (lane === null) {
+      lane = this._pickFairLane(def, durationMs);
+      if (lane === null) return false; // şu an adil yer yok, kısa süre sonra tekrar denenir
+    } else if (!this._isLaneFair(lane, def, durationMs)) {
+      // Fırtınada şerit sabit: zararlı çakışıyorsa iyi eşyaya çevir, iyi de çakışıyorsa atla
+      if (def.isHarmful) {
+        def = this._pickItemDef(diff, true);
+        durationMs = flightMs(def);
+      }
+      if (!this._isLaneFair(lane, def, durationMs)) return false;
+    }
 
     const byBluto = def.thrower === 'bluto';
     const startX = isRain ? CONFIG.lanes.xPositions[lane] - 90 : (byBluto ? CONFIG.lanes.blutoThrowX : CONFIG.lanes.oliveThrowX);
@@ -423,7 +459,7 @@ export class GameScene extends Phaser.Scene {
     slot.targetY = targetY;
     slot.arcHeight = isRain ? 95 : def.arcHeight + lane * 26;
     slot.elapsedMs = 0;
-    slot.durationMs = (def.flightDurationMs / diff.speedScale) * (isRain ? 0.92 : 1);
+    slot.durationMs = durationMs;
     slot.magnetized = false;
 
     slot.sprite.setFrame(def.frame);
@@ -491,7 +527,10 @@ export class GameScene extends Phaser.Scene {
       this._showBanner(t('bluto_rain'), '#ff8787');
 
       // Birden fazla farklı şeritten aynı anda eşya yağmuru!
-      const lanes = Phaser.Utils.Array.Shuffle([0, 1, 2, 3, 4]).slice(0, diff.rainCount);
+      // Aynı anda düşenler yan yana şeritlerde olur (oyuncu yetişebilsin)
+      const startLane = Phaser.Math.Between(0, CONFIG.lanes.count - diff.rainCount);
+      const lanes = Array.from({ length: diff.rainCount }, (_, i) => startLane + i);
+      if (Math.random() < 0.5) lanes.reverse();
       lanes.forEach((ln, idx) => {
         this.time.delayedCall(idx * 180, () => {
           if (!this.isGameOver && this.blutoState !== 'stunned') {
@@ -1144,8 +1183,8 @@ export class GameScene extends Phaser.Scene {
     const activeCount = this.itemPool.reduce((acc, s) => acc + (s.active ? 1 : 0), 0);
     this.spawnTimerMs -= dtMs;
     if (this.spawnTimerMs <= 0 && activeCount < diff.maxConcurrent) {
-      this._spawnItem(null, null, false);
-      this.spawnTimerMs = diff.spawnIntervalMs * Phaser.Math.FloatBetween(0.86, 1.16);
+      const spawned = this._spawnItem(null, null, false);
+      this.spawnTimerMs = spawned ? diff.spawnIntervalMs * Phaser.Math.FloatBetween(0.86, 1.16) : 120;
     }
 
     // 4) Aktif düşen eşyaları güncelle
@@ -1215,8 +1254,8 @@ export class GameScene extends Phaser.Scene {
       if (!def.isHarmful && prog >= CONFIG.lanes.readyProgress && Math.abs(slot.targetX - this.popeyeX) <= CONFIG.lanes.catchHalfWidth) {
         incomingGood = true;
       }
-      // Eşya Popeye'ın ellerine, kollarının arasına ya da gövdesine değdiği an yakalanır
-      if (y >= CONFIG.lanes.boatY - CONFIG.lanes.catchTopOffset && y <= catchY + 70 && overPopeye) {
+      // Eşya Popeye'ın ellerine, kollarının arasına, gövdesine ya da kayığına değdiği an yakalanır
+      if (y >= CONFIG.lanes.boatY - CONFIG.lanes.catchTopOffset && y <= CONFIG.lanes.waterSplashY && overPopeye) {
         this._handleCatch(slot);
         continue;
       }

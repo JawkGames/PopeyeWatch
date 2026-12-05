@@ -56,7 +56,14 @@ export class GameInputController {
       // Bir UI butonuna basıldıysa ekran yarısı / swipe tetikleme
       if (currentlyOver && currentlyOver.length > 0) return;
       this.dragStartX = pointer.x;
-      this.dragConsumed = false;
+      // Ekranın sol / sağ yarısına dokunur dokunmaz hareket et (bekleme yok)
+      const half = this.scene.scale.width / 2;
+      if (pointer.x < half) {
+        if (this.callbacks.onMoveLeft) this.callbacks.onMoveLeft();
+      } else if (this.callbacks.onMoveRight) {
+        this.callbacks.onMoveRight();
+      }
+      this.dragConsumed = true;
     };
 
     this._onPointerMove = (pointer) => {

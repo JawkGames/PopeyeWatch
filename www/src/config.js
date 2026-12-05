@@ -5,7 +5,7 @@
  */
 
 export const CONFIG = {
-  surum: '2.1.9',
+  surum: '2.2.0',
   gameTitle: 'POPEYE WATCH',
   atlasKey: 'popeye-atlas',
   assetsManifest: 'assets/manifest.json',
@@ -57,6 +57,10 @@ export const CONFIG = {
     catchHalfWidth: 112,
     // Yakalama alanı: kaldırılmış ellerin üstünden kayığa kadar (eşya Popeye'a değdiği an yakalanır)
     catchTopOffset: 215,
+    // Adil düşüş kuralları: oyuncunun bir şeride geçmesi için gereken süre (ms) ve
+    // iyi eşya ile zararlı eşyanın aynı şeride bu süreden yakın düşmemesi
+    reachMsPerLane: 330,
+    sameLaneHarmfulGapMs: 950,
     harmfulHalfWidth: 84,
     blutoX: 295,
     blutoY: 675,
