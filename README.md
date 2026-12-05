@@ -6,6 +6,8 @@
 - **Paket Adı (Önerilen):** `com.jawk.popeyewatch`
 - **Harici Varlık:** Yok — tüm 2.5D görseller açılışta tek bir texture atlas'ta (`CanvasTexture`), tüm ses efektleri `OfflineAudioContext` ile `AudioBuffer`'lara, müzikler ise Web Audio sekanslayıcıyla sıfırdan üretilir.
 
+> **Piksel Art (v1.1.0):** Bütün görseller `art/palette-utils.js` içindeki `PIXEL` ayarıyla tek yerden piksel arta çevrilir (1 sanat pikseli = 3 tasarım pikseli, sınırlı palet, 1 px koyu kontur). Çizim fonksiyonları aynı kalır; `AtlasPacker.addSprite` her sprite'ı otomatik çevirir. Popeye'ın kafası elle çizilmiş piksel haritasıdır (`art/popeye-head.js`, pipo dahil); `addPixelMap` ile eklenir. Yeni elle çizilmiş piksel sprite'lar da aynı yolla eklenir.
+
 > **Proje Çalışma Notları:** Bu repoda değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
 
 ---

@@ -24,20 +24,18 @@ export function createPopeyeRig(scene, x, y, depth = 80) {
 
   // Popeye gövde parçaları (kayık içinde ayakta)
   const bodyGroup = scene.add.container(0, -48);
-  const backArm = scene.add.image(-12, -24, CONFIG.atlasKey, 'popeye_arm_front')
+  const backArm = scene.add.image(-12, -12, CONFIG.atlasKey, 'popeye_arm_front')
     .setOrigin(0.18, 0.5)
-    .setScale(0.78)
     .setAngle(-35);
   const legs = scene.add.image(0, 26, CONFIG.atlasKey, 'popeye_legs');
   const torso = scene.add.image(0, -16, CONFIG.atlasKey, 'popeye_torso');
-  const headGroup = scene.add.container(2, -96);
+  const headGroup = scene.add.container(2, -114);
   const head = scene.add.image(0, 0, CONFIG.atlasKey, 'popeye_head');
-  const pipe = scene.add.image(34, 16, CONFIG.atlasKey, 'popeye_pipe').setOrigin(0.12, 0.5);
-  headGroup.add([head, pipe]);
+  // Pipo artık kafa piksel haritasının içinde
+  headGroup.add([head]);
 
-  const frontArm = scene.add.image(-10, -20, CONFIG.atlasKey, 'popeye_arm_front')
+  const frontArm = scene.add.image(-10, -8, CONFIG.atlasKey, 'popeye_arm_front')
     .setOrigin(0.18, 0.5)
-    .setScale(0.86)
     .setAngle(-12);
 
   bodyGroup.add([backArm, legs, torso, headGroup, frontArm]);
@@ -162,9 +160,8 @@ export function createPopeyeRig(scene, x, y, depth = 80) {
 
       // Nefes alma
       const breath = Math.sin(timeSec * 4.2);
-      headGroup.y = -96 + breath * 2.5;
-      pipe.angle = Math.sin(timeSec * 5.2) * 4;
-
+      headGroup.y = -114 + breath * 2.5;
+  
       if (punchTimer > 0) {
         punchTimer -= dt;
       } else {
@@ -190,7 +187,7 @@ export function createPopeyeRig(scene, x, y, depth = 80) {
 
       // Pipo dumanı halkaları
       const pipeWorldX = root.x + 52;
-      const pipeWorldY = root.y - 134 + bob;
+      const pipeWorldY = root.y - 152 + bob;
       for (const puff of smokePuffs) {
         puff.age += dt;
         if (puff.age >= puff.maxAge) {
