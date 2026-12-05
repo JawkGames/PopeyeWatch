@@ -2,11 +2,13 @@
 
 1981 yapımı klasik **Popeye** el konsolu oyununun (kayıkta düşen eşyaları yakalama), **Phaser 4** ve saf JavaScript (ES Modules) ile modern mobil oyun kalitesinde yeniden yorumlanmış hali.
 
-- **Sürüm:** `2.1.7` (`www/src/config.js` -> `CONFIG.surum`)
+- **Sürüm:** `2.1.8` (`www/src/config.js` -> `CONFIG.surum`)
 - **Paket Adı (Önerilen):** `com.jawk.popeyewatch`
 - **Görsel & Ses:** Tüm 2.5D görseller Gemini yapay zeka görsel üretimi ile toplu sprite sayfaları olarak üretilip şeffaf PNG'lere kesilmiş ve tek texture multi-atlas (`www/assets/atlas.json` + `atlas-0.png`) hâlinde paketlenmiştir. Tüm ses efektleri `OfflineAudioContext` ile `AudioBuffer`'lara, müzikler ise Web Audio sekanslayıcıyla sıfırdan üretilir.
 
 > **v2.1.0 Oynanış:** Her eşyanın `thrower` alanı var (`config.js`): iyi eşyaları Olive, zararlıları (çekiç, bomba) Bluto atar; zararlıdan kaçılır. Eşya hedef şeride erken varıp dik düşer (`lanes.approachCurve`), düşeceği yer suda halkayla gösterilir (sarı: yakala, kırmızı: kaç). Popeye bulunduğu şeride iyi eşya düşerken kollarını kaldırır (`lanes.readyProgress`, rig `setReady`). Bluto/Olive görsellerinde şeffaflıkla silinen beyazlar (diş, göz, yaka) dolduruldu.
+
+> **Reklam (v2.1.8):** Gerçek AdMob ID'leri `config.js` → `ads` içinde (uygulama `~9323729669`, geçiş `watchgecis`, ödüllü `watchodullu`); test modu kapalı. Pipo dumanı içerik derecelendirmesi için kaldırıldı.
 
 > **Proje Çalışma Notları:** Bu repoda değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
 
@@ -188,7 +190,7 @@ public class MainActivity extends BridgeActivity {
 ```xml
 <meta-data
     android:name="com.google.android.gms.ads.APPLICATION_ID"
-    android:value="ca-app-pub-3940256099942544~3347511713" />
+    android:value="ca-app-pub-7983529419004158~9323729669" />
 ```
 
 ### 3.4. R8 Kod + Kaynak Küçültme (`android/app/build.gradle`)

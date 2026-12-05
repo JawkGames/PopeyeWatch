@@ -5,7 +5,7 @@
  */
 
 export const CONFIG = {
-  surum: '2.1.7',
+  surum: '2.1.8',
   gameTitle: 'POPEYE WATCH',
   atlasKey: 'popeye-atlas',
   assetsManifest: 'assets/manifest.json',
@@ -299,14 +299,14 @@ export const CONFIG = {
 
   // Reklam ayarları (AdMob — ŞU AN TEST ID'LERİ KULLANILMAKTADIR!)
   ads: {
-    isTestMode: true, // TEST — Yayından önce gerçek Jawk AdMob ID'leri ile değiştirin!
+    isTestMode: false, // GERÇEK reklamlar (Jawk AdMob)
     interstitialEveryNGames: 3,
     rewardedPerRunLimit: 1,
     android: {
-      // Google resmi AdMob TEST ID'leri:
-      appId: 'ca-app-pub-3940256099942544~3347511713', // TEST
-      interstitialId: 'ca-app-pub-3940256099942544/1033173712', // TEST
-      rewardedId: 'ca-app-pub-3940256099942544/5224354917' // TEST
+      // AdMob uygulaması: Popeye Watch (Android)
+      appId: 'ca-app-pub-7983529419004158~9323729669',
+      interstitialId: 'ca-app-pub-7983529419004158/1619453289', // watchgecis
+      rewardedId: 'ca-app-pub-7983529419004158/2278587972' // watchodullu
     }
   },
 
