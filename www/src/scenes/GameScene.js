@@ -1081,7 +1081,7 @@ export class GameScene extends Phaser.Scene {
       fontStyle: 'bold',
       color: '#eef8ff',
       align: 'center',
-      wordWrap: { width: 740 }
+      wordWrap: { width: 740, useAdvancedWrap: true }
     }).setOrigin(0.5);
 
     const isLast = stepIdx === steps.length - 1;

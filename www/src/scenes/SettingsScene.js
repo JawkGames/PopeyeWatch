@@ -10,7 +10,7 @@ import { createButton } from '../systems/ui-button.js';
 import { bindResponsiveLayout } from '../systems/layout.js';
 import { saveSystem } from '../systems/save.js';
 import { audioSystem } from '../systems/audio.js';
-import { getLang, toggleLang, t } from '../systems/i18n.js';
+import { getLangInfo, nextLang, t } from '../systems/i18n.js';
 
 export class SettingsScene extends Phaser.Scene {
   constructor() {
@@ -72,7 +72,7 @@ export class SettingsScene extends Phaser.Scene {
       this.rows.push({ def, label, btn });
     }
 
-    // Dil satırı (TR / EN)
+    // Dil satırı (her basışta sıradaki dil)
     const langY = cy + 145;
     this.langLabel = this.add.text(cx - 250, langY, '', {
       fontFamily: '"Trebuchet MS", "Segoe UI", sans-serif',
@@ -90,7 +90,7 @@ export class SettingsScene extends Phaser.Scene {
       scaleX: 0.72,
       scaleY: 0.78,
       onClick: () => {
-        toggleLang();
+        nextLang();
         this._refreshUi();
         if (this.onLanguageChanged) this.onLanguageChanged();
       }
@@ -124,7 +124,7 @@ export class SettingsScene extends Phaser.Scene {
       row.btn.setVariant(enabled ? 'green' : 'red');
     }
     this.langLabel.setText(t('language'));
-    this.langBtn.setLabel(getLang() === 'tr' ? 'TÜRKÇE' : 'ENGLISH');
+    this.langBtn.setLabel(getLangInfo().name);
     this.backBtn.setLabel(t('back'));
   }
 }

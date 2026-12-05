@@ -5,7 +5,7 @@
  */
 
 export const CONFIG = {
-  surum: '2.2.2',
+  surum: '2.3.0',
   gameTitle: 'POPEYE WATCH',
   atlasKey: 'popeye-atlas',
   assetsManifest: 'assets/manifest.json',

@@ -39,6 +39,14 @@ export function createButton(scene, {
 
   container.add([bg, text]);
 
+  // Uzun çeviriler butondan taşmasın: etiket gövde genişliğine sığacak kadar küçülür
+  const fitLabel = () => {
+    text.setScale(1);
+    const maxW = bg.displayWidth * 0.82;
+    if (text.width > maxW) text.setScale(maxW / text.width);
+  };
+  fitLabel();
+
   const hitW = bg.displayWidth;
   const hitH = bg.displayHeight;
   container.setSize(hitW, hitH);
@@ -61,7 +69,10 @@ export function createButton(scene, {
     if (onClick) onClick();
   });
 
-  container.setLabel = (newLabel) => text.setText(newLabel);
+  container.setLabel = (newLabel) => {
+    text.setText(newLabel);
+    fitLabel();
+  };
   container.setVariant = (newVariant) => {
     bg.setFrame(`ui_btn_${newVariant}`);
     text.setColor(newVariant === 'gold' ? '#1c1d30' : '#ffffff');

@@ -16,7 +16,7 @@ const DEFAULT_DATA = {
     music: true,
     sfx: true,
     haptics: true,
-    lang: 'tr'
+    lang: null
   },
   tutorialSeen: false,
   gamesPlayed: 0
