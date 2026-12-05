@@ -29,9 +29,9 @@ export class MenuScene extends Phaser.Scene {
 
     // Canlı liman sahnesi + idle karakterler
     this.backdrop = new HarborBackdrop(this);
-    this.olive = createOliveRig(this, 315, 298, 70);
-    this.bluto = createBlutoRig(this, 275, 515, 72);
-    this.popeye = createPopeyeRig(this, 1140, CONFIG.lanes.boatY, 80);
+    this.olive = createOliveRig(this, CONFIG.lanes.oliveX, CONFIG.lanes.oliveY, 70);
+    this.bluto = createBlutoRig(this, CONFIG.lanes.blutoStandX, CONFIG.lanes.blutoStandY, 72);
+    this.popeye = createPopeyeRig(this, CONFIG.menuPopeyeX, CONFIG.lanes.boatY, 80);
 
     // 3D Parlayan Oyun Logosu
     this.logo = this.add.image(CONFIG.designWidth / 2 + 120, 184, CONFIG.atlasKey, 'ui_logo')
