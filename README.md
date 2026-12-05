@@ -2,9 +2,9 @@
 
 1981 yapımı klasik **Popeye** el konsolu oyununun (kayıkta düşen eşyaları yakalama), **Phaser 4** ve saf JavaScript (ES Modules) ile modern mobil oyun kalitesinde yeniden yorumlanmış hali.
 
-- **Sürüm:** `1.0.0` (`www/src/config.js` -> `CONFIG.surum`)
+- **Sürüm:** `2.0.0` (`www/src/config.js` -> `CONFIG.surum`)
 - **Paket Adı (Önerilen):** `com.jawk.popeyewatch`
-- **Harici Varlık:** Yok — tüm 2.5D görseller açılışta tek bir texture atlas'ta (`CanvasTexture`), tüm ses efektleri `OfflineAudioContext` ile `AudioBuffer`'lara, müzikler ise Web Audio sekanslayıcıyla sıfırdan üretilir.
+- **Görsel & Ses:** Tüm 2.5D görseller Gemini yapay zeka görsel üretimi ile toplu sprite sayfaları olarak üretilip şeffaf PNG'lere kesilmiş ve tek texture multi-atlas (`www/assets/atlas.json` + `atlas-0.png`) hâlinde paketlenmiştir. Tüm ses efektleri `OfflineAudioContext` ile `AudioBuffer`'lara, müzikler ise Web Audio sekanslayıcıyla sıfırdan üretilir.
 
 > **Proje Çalışma Notları:** Bu repoda değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
 
@@ -18,16 +18,20 @@ PopeyeWatch/
 ├── README.md                         # Proje notları ve Capacitor/AAB derleme rehberi
 └── www/                              # Capacitor webDir (doğrudan tarayıcıda da çalışır)
     ├── index.html                    # Phaser 4 ESM importmap + safe-area viewport
+    ├── assets/                       # Yapay zeka ile üretilmiş PNG görseller ve multi-atlas
+    │   ├── atlas.json                # Phaser 4 multi-atlas tanımı (64 kare)
+    │   ├── atlas-0.png               # 2048x1680 paketli ana doku atlası
+    │   ├── manifest.json             # Tüm görsel adları, boyutları ve kaynak sayfa tablosu
+    │   ├── characters/               # Popeye (6 poz), Olive Oyl (4 poz), Bluto (4 poz)
+    │   ├── items/                    # Şişe, Ananas, Çekiç, Çapa, Ispanak, Bomba
+    │   ├── fx/                       # Aura, şok dalgası, köpük, gölge, sıçrama, damla, yıldız, duman
+    │   ├── env/                      # İskele, fener, ışık huzmesi, buharlı gemi, güneş, gökyüzü, dağlar, 3 dalga, bulutlar, martılar
+    │   └── ui/                       # 5 uzun + 4 yuvarlak buton, panel, rozet, 9 ikon, kalpler, logo, 16:9 kapak
     └── src/
         ├── main.js                   # Phaser 4.2.1 oyun başlatıcı (Scale.RESIZE)
         ├── config.js                 # Tüm veri tabanlı oyun tabloları ve sürüm
         ├── art/
-        │   ├── index.js              # Açılışta tek texture atlas + kapak üretim yöneticisi
-        │   ├── palette-utils.js      # 2.5D çizim yardımcıları ve AtlasPacker
-        │   ├── characters.js         # Popeye, Olive Oyl, Bluto cutout rig parçaları ve kayık
-        │   ├── items.js              # Şişe, Ananas, Çekiç, Çapa, Ispanak, Bomba ve efektler
-        │   ├── environment.js        # Liman gemisi, fener, dağ, bulut, martı, dalgalar, kapak
-        │   └── ui-art.js             # 3D butonlar, paneller, kalpler, ikonlar ve 3D logo
+        │   └── index.js              # Multi-atlas, gökyüzü ve siyah-beyaz kapak yükleyicisi
         ├── audio/
         │   ├── sfx-synth.js          # OfflineAudioContext prosedürel SFX sentezleyici
         │   └── music-sequencer.js    # Menü, Oyun ve Ispanak modu çok kanallı sekanslayıcı
@@ -54,7 +58,29 @@ PopeyeWatch/
 
 ---
 
-## 2. Oyun Kuralları & `config.js` Ayarları
+## 2. Görsel Kaynakları ve Yeni Görsel Ekleme
+
+Tüm görseller aynı 2.5D stil cümlesi ve referans zinciriyle (Sayfa A referans alınarak) toplu sayfalar hâlinde üretilip şeffaf PNG'lere ayrılmıştır. Tam tablo [manifest.json](www/assets/manifest.json) dosyasındadır:
+
+| Sayfa | İçerik |
+| --- | --- |
+| **Sayfa A** | Popeye 6 poz (`popeye_idle`, `popeye_catch`, `popeye_sad`, `popeye_spinach`, `popeye_punch`, `popeye_move`) |
+| **Sayfa B** | Olive Oyl 4 poz (`olive_*`) + Bluto 4 poz (`bluto_*`) |
+| **Sayfa C** | 12 eşya & küçük efekt (6 düşen eşya, 2 kalp, sıçrama, damla, yıldız, duman) |
+| **Sayfa D** | 9 efekt & doğa (yeşil aura, yumruk şok dalgası, köpük halkası, gölge, fener ışığı, 2 bulut, 2 martı) |
+| **Sayfa E** | Büyük liman parçaları (`env_ship_pier`, `env_lighthouse`, `env_distant_ship`, `env_sun`) |
+| **Sayfa F** | 11 UI parçası (5 renk boş uzun buton, 4 renk yuvarlak buton, perçinli panel, skor rozeti) |
+| **Sayfa G** | 9 beyaz arayüz ikonu (`ico_left` .. `ico_music`) |
+| **Ayrı Üretimler** | `ui_logo` (POPEYE WATCH 3D logo), `env_sky` (21:9 gökyüzü), `STRIPS` (dikişsiz tekrarlanabilir dağ + 3 dalga katmanı), `cover` (16:9 yükleme kapağı) |
+
+**Yeni görsel ekleme / değiştirme:**
+1. İlgili PNG dosyasını `www/assets/<kategori>/<ad>.png` altında değiştirin (veya yenisini ekleyin).
+2. `www/assets/manifest.json` tablosunu ve multi-atlas paketini (`www/assets/atlas.json` + `atlas-*.png`, maks. `2048x2048`) güncelleyin.
+3. Oyun içi sahneler görsellere yalnızca `CONFIG.atlasKey` ve kare adıyla eriştiği için sahne kodlarında değişiklik gerekmez.
+
+---
+
+## 3. Oyun Kuralları & `config.js` Ayarları
 
 Oyunun tüm dengesi [config.js](www/src/config.js) içindeki veri tablolarından yönetilir:
 

@@ -1,10 +1,10 @@
 /**
  * systems/harbor-backdrop.js
- * 4+ katmanlı canlı paralaks liman arka planı:
- * - Geniş gökyüzü gradyanı ve güneş (20:9 geniş ekranlarda bile sıfır boşluk)
+ * Tamamen üretilmiş PNG'lerden oluşan 4+ katmanlı canlı paralaks liman arka planı:
+ * - 21:9 geniş gökyüzü PNG'si (env_sky) + haleli güneş sprite'ı (env_sun)
  * - Hareketli bulutlar ve kanat çırpan martılar
- * - Uzak dağlar/liman kasabası, uzak gemi silueti ve dönen ışıklı deniz feneri
- * - Katmanlı animasyonlu dalgalar + soldaki büyük ahşap gemi/iskele yapısı
+ * - Yatay tekrarlanabilir uzak dağlar/liman kasabası, uzak buharlı gemi ve dönen ışıklı deniz feneri
+ * - Yatay tekrarlanabilir 3 katmanlı dalgalar + soldaki çok katlı ahşap gemi/iskele
  */
 
 import { CONFIG } from '../config.js';
@@ -24,71 +24,65 @@ export class HarborBackdrop {
   }
 
   _buildSkyAndSun() {
-    // Geniş ekranlar (-900..2820, -300..1400) için Graphics ile tek seferlik gökyüzü + derin deniz zemini
-    const g = this.scene.add.graphics().setDepth(0);
-    g.fillGradientStyle(0x1f9aff, 0x1f9aff, 0x8be0ff, 0x8be0ff, 1);
-    g.fillRect(-1000, -400, 3920, 880);
-    g.fillGradientStyle(0x8be0ff, 0x8be0ff, 0xfff1b8, 0xfff1b8, 1);
-    g.fillRect(-1000, 440, 3920, 320);
+    // 21:9 geniş güneşli gökyüzü (tüm geniş telefonlarda sıfır kenar boşluğu)
+    this.sky = this.scene.add.image(CONFIG.designWidth / 2, 270, 'env_sky')
+      .setDepth(0)
+      .setDisplaySize(3920, 1460);
 
-    // Deniz temel gradyanı (dalgaların arkası + altı)
-    g.fillGradientStyle(0x1890d8, 0x1890d8, 0x073b6e, 0x073b6e, 1);
-    g.fillRect(-1000, 740, 3920, 740);
+    // Deniz derinliği tabanı (ön dalga katmanının altında kalan alan için)
+    this.seaDepthFill = this.scene.add.image(CONFIG.designWidth / 2, 1180, CONFIG.atlasKey, 'env_wave_front')
+      .setDepth(20)
+      .setDisplaySize(3920, 560)
+      .setFlipY(true);
 
-    // Parlayan güneş + yumuşak hale
-    const sunG = this.scene.add.graphics().setDepth(2);
-    sunG.fillStyle(0xffe67a, 0.22);
-    sunG.fillCircle(1490, 210, 170);
-    sunG.fillStyle(0xfff1a8, 0.36);
-    sunG.fillCircle(1490, 210, 112);
-    sunG.fillStyle(0xfffbe0, 0.96);
-    sunG.fillCircle(1490, 210, 68);
+    // Yumuşak haleli stilize güneş
+    this.sun = this.scene.add.image(1490, 200, CONFIG.atlasKey, 'env_sun')
+      .setDepth(3)
+      .setScale(1.06);
   }
 
   _buildMountainsAndHarbor() {
-    // Katman 2: Uzak dağlar ve güneşli liman kasabası (geniş ekran boyunca tekrarlı)
+    // Yatay tekrarlanabilir uzak dağlar ve liman kasabası
     for (let x = -800; x <= 2600; x += 798) {
       this.scene.add.image(x + 400, 668, CONFIG.atlasKey, 'env_mountains').setDepth(10);
     }
 
-    // Sağda uzakta küçük gemi silueti
-    this.distantShip = this.scene.add.image(1545, 704, CONFIG.atlasKey, 'env_distant_ship')
+    // Sağda uzakta küçük buharlı gemi
+    this.distantShip = this.scene.add.image(1545, 700, CONFIG.atlasKey, 'env_distant_ship')
       .setDepth(15)
       .setScale(0.92);
 
     // Sağda deniz feneri + dönen ışık huzmesi
-    this.lighthouseBeam = this.scene.add.image(1788, 534, CONFIG.atlasKey, 'env_lighthouse_beam')
+    this.lighthouseBeam = this.scene.add.image(1784, 514, CONFIG.atlasKey, 'env_lighthouse_beam')
       .setOrigin(0.02, 0.5)
       .setDepth(16)
-      .setAlpha(0.72);
+      .setAlpha(0.75);
 
-    this.lighthouse = this.scene.add.image(1790, 634, CONFIG.atlasKey, 'env_lighthouse')
+    this.lighthouse = this.scene.add.image(1790, 628, CONFIG.atlasKey, 'env_lighthouse')
       .setDepth(17)
-      .setScale(0.95);
+      .setScale(0.98);
   }
 
   _buildCloudsAndGulls() {
-    // Katman 2.5: Hareketli bulutlar
     const cloudDefs = [
-      { x: 180, y: 155, frame: 'env_cloud_1', sc: 1.05, spd: 18 },
-      { x: 740, y: 110, frame: 'env_cloud_2', sc: 0.9, spd: 13 },
+      { x: 180, y: 155, frame: 'env_cloud_1', sc: 1.02, spd: 18 },
+      { x: 740, y: 112, frame: 'env_cloud_2', sc: 0.9, spd: 13 },
       { x: 1220, y: 175, frame: 'env_cloud_1', sc: 0.82, spd: 22 },
-      { x: 1840, y: 126, frame: 'env_cloud_2', sc: 1.0, spd: 15 },
+      { x: 1840, y: 126, frame: 'env_cloud_2', sc: 0.98, spd: 15 },
       { x: -320, y: 145, frame: 'env_cloud_2', sc: 0.95, spd: 16 }
     ];
     for (const c of cloudDefs) {
       const spr = this.scene.add.image(c.x, c.y, CONFIG.atlasKey, c.frame)
         .setDepth(6)
         .setScale(c.sc)
-        .setAlpha(0.92);
+        .setAlpha(0.95);
       this.clouds.push({ spr, spd: c.spd });
     }
 
-    // Uçan martılar
     const gullDefs = [
-      { x: 960, y: 240, spd: 58, phase: 0, sc: 0.85 },
-      { x: 1320, y: 195, spd: 46, phase: 1.8, sc: 0.72 },
-      { x: 1720, y: 280, spd: 52, phase: 3.1, sc: 0.65 }
+      { x: 960, y: 240, spd: 58, phase: 0, sc: 0.88 },
+      { x: 1320, y: 195, spd: 46, phase: 1.8, sc: 0.75 },
+      { x: 1720, y: 280, spd: 52, phase: 3.1, sc: 0.68 }
     ];
     for (const gd of gullDefs) {
       const spr = this.scene.add.image(gd.x, gd.y, CONFIG.atlasKey, 'env_gull_1')
@@ -99,22 +93,21 @@ export class HarborBackdrop {
   }
 
   _buildShipPier() {
-    // Sol taraftaki büyük çok katlı ahşap gemi/iskele
     this.shipPier = this.scene.add.image(210, 560, CONFIG.atlasKey, 'env_ship_pier')
       .setDepth(45);
     this.shipPierBaseX = 210;
   }
 
   _buildSeaWaves() {
-    // 3 katmanlı kesintisiz kayan dalgalar (arka, orta — kayık buradan geçer — ve ön)
+    // 3 katmanlı dikişsiz tekrarlanabilir dalgalar
     const configs = [
-      { frame: 'env_wave_back',  y: 775, depth: 25, speed: 28, ampY: 5 },
-      { frame: 'env_wave_mid',   y: 856, depth: 62, speed: -42, ampY: 7 },
-      { frame: 'env_wave_front', y: 958, depth: 96, speed: 58, ampY: 9 }
+      { frame: 'env_wave_back',  y: 778, depth: 25, speed: 28, ampY: 5 },
+      { frame: 'env_wave_mid',   y: 862, depth: 62, speed: -42, ampY: 7 },
+      { frame: 'env_wave_front', y: 970, depth: 96, speed: 58, ampY: 9 }
     ];
 
     const tileW = 510;
-    const count = 8; // 8 * 510 = 4080px, en geniş ekranları fazlasıyla kaplar
+    const count = 8;
     for (const cfg of configs) {
       const sprites = [];
       for (let i = 0; i < count; i++) {
@@ -127,9 +120,6 @@ export class HarborBackdrop {
     }
   }
 
-  /**
-   * Bluto direğe vurduğunda gemiyi sarsar.
-   */
   shakeShip() {
     this.scene.tweens.killTweensOf(this.shipPier);
     this.shipPier.x = this.shipPierBaseX;
@@ -146,13 +136,16 @@ export class HarborBackdrop {
   }
 
   update(dt, timeSec) {
-    // Bulutlar
+    if (this.sun) {
+      this.sun.rotation += dt * 0.08;
+      this.sun.setScale(1.04 + Math.sin(timeSec * 1.4) * 0.03);
+    }
+
     for (const c of this.clouds) {
       c.spr.x += c.spd * dt;
       if (c.spr.x > 2550) c.spr.x = -550;
     }
 
-    // Martılar
     for (const g of this.gulls) {
       g.spr.x -= g.spd * dt;
       g.spr.y = g.baseY + Math.sin(timeSec * 2.4 + g.phase) * 16;
@@ -165,19 +158,16 @@ export class HarborBackdrop {
       }
     }
 
-    // Uzak gemi hafif salınım
     if (this.distantShip) {
-      this.distantShip.y = 704 + Math.sin(timeSec * 1.6) * 4;
+      this.distantShip.y = 700 + Math.sin(timeSec * 1.6) * 4;
       this.distantShip.rotation = Math.sin(timeSec * 1.1) * 0.025;
     }
 
-    // Deniz feneri dönen ışık huzmesi
     if (this.lighthouseBeam) {
       this.lighthouseBeam.rotation = Math.sin(timeSec * 0.85) * 0.65 - 0.12;
-      this.lighthouseBeam.alpha = 0.45 + Math.abs(Math.cos(timeSec * 0.85)) * 0.35;
+      this.lighthouseBeam.alpha = 0.48 + Math.abs(Math.cos(timeSec * 0.85)) * 0.34;
     }
 
-    // Katmanlı dalgalar
     for (const layer of this.waveLayers) {
       layer.offset = (layer.offset + layer.speed * dt) % layer.tileW;
       if (layer.offset > 0) layer.offset -= layer.tileW;

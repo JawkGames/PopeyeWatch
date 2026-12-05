@@ -1,10 +1,11 @@
 /**
  * systems/rig-factory.js
- * Popeye, Olive Oyl ve Bluto için parça parça (cutout rig) animasyon sistemleri.
- * - Popeye: nefes alma, pipo dumanı, kayık yatma/dalgalanma, yakalama (squash & stretch),
- *   üzülme, ıspanak kası şişirme ve yumruk animasyonu.
- * - Olive Oyl: idle, eşya atma, sevinme, korkma.
- * - Bluto: idle yürüme/nefes, kızararak titreme (telegraph), çekiç vurma, sersemleme.
+ * Poz kareli (sprite-frame) karakter animasyon sistemleri:
+ * - Popeye: 6 poz (popeye_idle, popeye_catch, popeye_sad, popeye_spinach, popeye_punch, popeye_move)
+ * - Olive Oyl: 4 poz (olive_idle, olive_throw, olive_cheer, olive_scared)
+ * - Bluto: 4 poz (bluto_idle, bluto_angry, bluto_slam, bluto_stunned)
+ * Dışa dönük API (onMove, onCatch, onMiss, setSpinach, onPunch, playThrow, playCheer,
+ * playScared, setState, update, destroy) aynen korunur.
  */
 
 import * as Phaser from 'phaser';
@@ -13,42 +14,26 @@ import { CONFIG } from '../config.js';
 export function createPopeyeRig(scene, x, y, depth = 80) {
   const root = scene.add.container(x, y).setDepth(depth);
 
-  // Su köpüğü halkası (kayığın etrafında sürekli dalgalanır)
-  const foamRing = scene.add.image(0, 44, CONFIG.atlasKey, 'fx_foam_ring').setAlpha(0.75);
+  // Su köpüğü halkası (kayığın altında sürekli dalgalanır)
+  const foamRing = scene.add.image(0, 44, CONFIG.atlasKey, 'fx_foam_ring')
+    .setAlpha(0.82)
+    .setScale(1.06);
 
-  // Ispanak modu parlayan yeşil aura
-  const aura = scene.add.image(0, -68, CONFIG.atlasKey, 'fx_aura').setAlpha(0).setScale(1.15);
+  // Ispanak modu parlayan yeşil enerji halesi
+  const aura = scene.add.image(0, -52, CONFIG.atlasKey, 'fx_aura')
+    .setAlpha(0)
+    .setScale(1.22);
 
-  // Karakter alt-konteyneri (squash & stretch ve kayık sallantısı için)
+  // Tek sprite poz karesi konteyneri (kayık + Popeye tek parça)
   const rig = scene.add.container(0, 0);
+  const sprite = scene.add.image(0, 56, CONFIG.atlasKey, 'popeye_idle')
+    .setOrigin(0.5, 1.0)
+    .setScale(1.04);
+  rig.add(sprite);
 
-  // Popeye gövde parçaları (kayık içinde ayakta)
-  const bodyGroup = scene.add.container(0, -48);
-  const backArm = scene.add.image(-12, -24, CONFIG.atlasKey, 'popeye_arm_front')
-    .setOrigin(0.18, 0.5)
-    .setScale(0.78)
-    .setAngle(-35);
-  const legs = scene.add.image(0, 26, CONFIG.atlasKey, 'popeye_legs');
-  const torso = scene.add.image(0, -16, CONFIG.atlasKey, 'popeye_torso');
-  const headGroup = scene.add.container(2, -96);
-  const head = scene.add.image(0, 0, CONFIG.atlasKey, 'popeye_head');
-  const pipe = scene.add.image(34, 16, CONFIG.atlasKey, 'popeye_pipe').setOrigin(0.12, 0.5);
-  headGroup.add([head, pipe]);
-
-  const frontArm = scene.add.image(-10, -20, CONFIG.atlasKey, 'popeye_arm_front')
-    .setOrigin(0.18, 0.5)
-    .setScale(0.86)
-    .setAngle(-12);
-
-  bodyGroup.add([backArm, legs, torso, headGroup, frontArm]);
-
-  // Kayık (karakterin alt bacaklarını sarar)
-  const boat = scene.add.image(0, 4, CONFIG.atlasKey, 'popeye_boat');
-
-  rig.add([bodyGroup, boat]);
   root.add([foamRing, aura, rig]);
 
-  // Küçük pipo dumanı halkaları (havuz)
+  // Pipo dumanı halkaları (havuz)
   const smokePuffs = [];
   for (let i = 0; i < 4; i++) {
     const p = scene.add.image(x, y - 130, CONFIG.atlasKey, 'fx_smoke')
@@ -58,9 +43,15 @@ export function createPopeyeRig(scene, x, y, depth = 80) {
   }
 
   let isSpinach = false;
-  let sadTimer = 0;
-  let punchTimer = 0;
+  let poseTimer = 0;
+  let currentPose = 'idle'; // idle | move | catch | sad | punch
   let targetTilt = 0;
+
+  const syncBaseFrame = () => {
+    sprite.setFlipX(false);
+    sprite.setFrame(isSpinach ? 'popeye_spinach' : 'popeye_idle');
+    currentPose = 'idle';
+  };
 
   return {
     root,
@@ -74,7 +65,14 @@ export function createPopeyeRig(scene, x, y, depth = 80) {
 
     onMove(dir) {
       targetTilt = dir * 0.14;
+      if (currentPose !== 'punch' && currentPose !== 'catch') {
+        currentPose = 'move';
+        poseTimer = 0.22;
+        sprite.setFlipX(false);
+        sprite.setFrame(isSpinach ? 'popeye_spinach' : 'popeye_move');
+      }
       scene.tweens.killTweensOf(rig);
+      rig.setScale(1, 1);
       scene.tweens.add({
         targets: rig,
         scaleX: 1.08,
@@ -86,30 +84,33 @@ export function createPopeyeRig(scene, x, y, depth = 80) {
     },
 
     onCatch() {
-      scene.tweens.killTweensOf(bodyGroup);
+      currentPose = 'catch';
+      poseTimer = 0.34;
+      sprite.setFlipX(false);
+      sprite.setFrame('popeye_catch');
+      scene.tweens.killTweensOf(rig);
+      rig.setScale(1, 1);
       scene.tweens.add({
-        targets: bodyGroup,
-        scaleX: 1.16,
-        scaleY: 0.85,
-        y: -40,
+        targets: rig,
+        scaleX: 1.14,
+        scaleY: 0.87,
         duration: 85,
         yoyo: true,
         ease: 'Back.easeOut'
       });
-      scene.tweens.add({
-        targets: [frontArm, backArm],
-        angle: -58,
-        duration: 90,
-        yoyo: true
-      });
     },
 
     onMiss() {
-      sadTimer = 1.1;
-      if (!isSpinach) head.setFrame('popeye_head_sad');
+      currentPose = 'sad';
+      poseTimer = 1.05;
+      sprite.setFlipX(false);
+      sprite.setFrame('popeye_sad');
+      scene.tweens.killTweensOf(rig);
+      rig.setScale(1, 1);
       scene.tweens.add({
-        targets: bodyGroup,
-        y: -38,
+        targets: rig,
+        scaleX: 0.94,
+        scaleY: 1.06,
         duration: 140,
         yoyo: true
       });
@@ -117,34 +118,40 @@ export function createPopeyeRig(scene, x, y, depth = 80) {
 
     setSpinach(active) {
       isSpinach = Boolean(active);
-      frontArm.setFrame(isSpinach ? 'popeye_arm_flex' : 'popeye_arm_front');
-      backArm.setFrame(isSpinach ? 'popeye_arm_flex' : 'popeye_arm_front');
       if (isSpinach) {
-        head.setFrame('popeye_head_power');
+        sprite.setFlipX(false);
+        sprite.setFrame('popeye_spinach');
+        currentPose = 'idle';
+        poseTimer = 0;
+        scene.tweens.killTweensOf(rig);
+        rig.setScale(1, 1);
         scene.tweens.add({
-          targets: bodyGroup,
-          scaleX: 1.14,
-          scaleY: 1.14,
+          targets: rig,
+          scaleX: 1.15,
+          scaleY: 1.15,
           duration: 180,
           yoyo: true,
           ease: 'Back.easeOut'
         });
-      } else {
-        head.setFrame('popeye_head');
+      } else if (currentPose === 'idle') {
+        syncBaseFrame();
       }
     },
 
     onPunch() {
-      punchTimer = 0.35;
-      // Sola (Bluto'ya) dönüp güçlü yumruk salla
-      bodyGroup.setScale(-1.12, 1.08);
-      frontArm.setAngle(-6);
+      currentPose = 'punch';
+      poseTimer = 0.45;
+      // Sola (Bluto'ya) dönüp dev sol yumruk salla
+      sprite.setFlipX(true);
+      sprite.setFrame('popeye_punch');
+      scene.tweens.killTweensOf(rig);
+      rig.setScale(1, 1);
       scene.tweens.add({
-        targets: bodyGroup,
-        scaleX: 1,
-        scaleY: 1,
-        delay: 240,
-        duration: 160,
+        targets: rig,
+        scaleX: 1.14,
+        scaleY: 0.95,
+        duration: 110,
+        yoyo: true,
         ease: 'Back.easeOut'
       });
     },
@@ -154,54 +161,53 @@ export function createPopeyeRig(scene, x, y, depth = 80) {
       const bob = Math.sin(timeSec * 3.4) * 5;
       rig.y = bob;
       targetTilt *= Math.pow(0.06, dt);
-      rig.rotation = Phaser.Math.Linear(rig.rotation, targetTilt + Math.sin(timeSec * 2.2) * 0.03, Math.min(1, dt * 12));
+      rig.rotation = Phaser.Math.Linear(
+        rig.rotation,
+        targetTilt + Math.sin(timeSec * 2.2) * 0.032,
+        Math.min(1, dt * 12)
+      );
 
-      // Köpük halkası nabzı
-      const foamPulse = 1 + Math.sin(timeSec * 4.5) * 0.06;
-      foamRing.setScale(foamPulse, 0.92 + Math.cos(timeSec * 4.5) * 0.08);
+      // Hafif canlı nefes alma (scaleY mikro salınım)
+      const breath = 1 + Math.sin(timeSec * 4.2) * 0.018;
+      sprite.scaleY = 1.04 * breath;
+      sprite.scaleX = 1.04 / Math.sqrt(breath);
 
-      // Nefes alma
-      const breath = Math.sin(timeSec * 4.2);
-      headGroup.y = -96 + breath * 2.5;
-      pipe.angle = Math.sin(timeSec * 5.2) * 4;
-
-      if (punchTimer > 0) {
-        punchTimer -= dt;
-      } else {
-        frontArm.angle = (isSpinach ? -28 : -14) + Math.sin(timeSec * 4.2) * 7;
-        backArm.angle = (isSpinach ? -48 : -34) - Math.sin(timeSec * 4.2) * 6;
-      }
-
-      if (sadTimer > 0) {
-        sadTimer -= dt;
-        if (sadTimer <= 0) {
-          head.setFrame(isSpinach ? 'popeye_head_power' : 'popeye_head');
+      // Poz süresi bitince bekleme / ıspanak karesine dön
+      if (poseTimer > 0) {
+        poseTimer -= dt;
+        if (poseTimer <= 0) {
+          syncBaseFrame();
         }
       }
 
+      // Köpük halkası nabzı
+      const foamPulse = 1.04 + Math.sin(timeSec * 4.5) * 0.06;
+      foamRing.setScale(foamPulse, 0.92 + Math.cos(timeSec * 4.5) * 0.08);
+
       // Ispanak aurası
       if (isSpinach) {
-        aura.alpha = 0.65 + Math.sin(timeSec * 12) * 0.25;
-        aura.setScale(1.12 + Math.sin(timeSec * 10) * 0.12);
+        aura.alpha = 0.72 + Math.sin(timeSec * 12) * 0.22;
+        aura.setScale(1.18 + Math.sin(timeSec * 10) * 0.12);
         aura.rotation += dt * 1.4;
       } else {
         aura.alpha = Math.max(0, aura.alpha - dt * 3);
       }
 
       // Pipo dumanı halkaları
-      const pipeWorldX = root.x + 52;
+      const pipeOffsetX = sprite.flipX ? -46 : 48;
+      const pipeWorldX = root.x + pipeOffsetX;
       const pipeWorldY = root.y - 134 + bob;
       for (const puff of smokePuffs) {
         puff.age += dt;
         if (puff.age >= puff.maxAge) {
           puff.age = 0;
           puff.sprite.setPosition(pipeWorldX, pipeWorldY);
-          puff.sprite.setScale(0.35);
+          puff.sprite.setScale(0.32);
         }
         const t = puff.age / puff.maxAge;
-        puff.sprite.x += dt * (22 + t * 18);
+        puff.sprite.x += dt * (20 + t * 18);
         puff.sprite.y -= dt * 34;
-        puff.sprite.setScale(0.35 + t * 0.85);
+        puff.sprite.setScale(0.32 + t * 0.78);
         puff.sprite.setAlpha(Math.sin(t * Math.PI) * 0.65);
       }
     },
@@ -214,34 +220,41 @@ export function createPopeyeRig(scene, x, y, depth = 80) {
 }
 
 export function createOliveRig(scene, x, y, depth = 70) {
-  const root = scene.add.container(x, y).setDepth(depth);
-  const torso = scene.add.image(0, 0, CONFIG.atlasKey, 'olive_torso');
-  const arm = scene.add.image(6, -34, CONFIG.atlasKey, 'olive_arm').setOrigin(0.15, 0.5).setAngle(-12);
-  const head = scene.add.image(2, -94, CONFIG.atlasKey, 'olive_head');
-  root.add([torso, head, arm]);
+  // Yeni gemi/iskele üst güverte hizasına ayak basacak şekilde (origin 0.5, 1.0)
+  const deckX = x - 12;
+  const deckY = y + 188;
+  const root = scene.add.container(deckX, deckY).setDepth(depth);
+  const sprite = scene.add.image(0, 0, CONFIG.atlasKey, 'olive_idle')
+    .setOrigin(0.5, 1.0)
+    .setScale(0.95);
+  root.add(sprite);
 
-  let moodTimer = 0;
-  let throwAnim = 0;
+  let poseTimer = 0;
 
   return {
     root,
 
     playThrow() {
-      throwAnim = 0.32;
+      poseTimer = 0.42;
+      sprite.setFrame('olive_throw');
+      scene.tweens.killTweensOf(root);
+      root.y = deckY;
       scene.tweens.add({
         targets: root,
-        y: y - 10,
+        y: deckY - 10,
         duration: 90,
         yoyo: true
       });
     },
 
     playCheer() {
-      moodTimer = 1.0;
-      head.setFrame('olive_head');
+      poseTimer = 1.05;
+      sprite.setFrame('olive_cheer');
+      scene.tweens.killTweensOf(root);
+      root.y = deckY;
       scene.tweens.add({
         targets: root,
-        y: y - 16,
+        y: deckY - 18,
         duration: 120,
         yoyo: true,
         repeat: 1
@@ -249,30 +262,31 @@ export function createOliveRig(scene, x, y, depth = 70) {
     },
 
     playScared() {
-      moodTimer = 1.3;
-      head.setFrame('olive_head_scared');
+      poseTimer = 1.3;
+      sprite.setFrame('olive_scared');
+      scene.tweens.killTweensOf(root);
+      root.x = deckX;
       scene.tweens.add({
         targets: root,
-        x: x - 8,
+        x: deckX - 8,
         duration: 55,
         yoyo: true,
-        repeat: 4
+        repeat: 4,
+        onComplete: () => {
+          root.x = deckX;
+        }
       });
     },
 
     update(dt, timeSec) {
-      head.y = -94 + Math.sin(timeSec * 3.8) * 2.5;
-      if (throwAnim > 0) {
-        throwAnim -= dt;
-        const p = 1 - throwAnim / 0.32;
-        arm.angle = -72 + p * 105;
-      } else {
-        arm.angle = -14 + Math.sin(timeSec * 3.2) * 10;
-      }
-      if (moodTimer > 0) {
-        moodTimer -= dt;
-        if (moodTimer <= 0) {
-          head.setFrame('olive_head');
+      const breath = 1 + Math.sin(timeSec * 3.8) * 0.018;
+      sprite.scaleY = 0.95 * breath;
+      sprite.scaleX = 0.95 / Math.sqrt(breath);
+
+      if (poseTimer > 0) {
+        poseTimer -= dt;
+        if (poseTimer <= 0) {
+          sprite.setFrame('olive_idle');
         }
       }
     },
@@ -284,96 +298,89 @@ export function createOliveRig(scene, x, y, depth = 70) {
 }
 
 export function createBlutoRig(scene, x, y, depth = 72) {
-  const root = scene.add.container(x, y).setDepth(depth);
-  const torso = scene.add.image(0, 0, CONFIG.atlasKey, 'bluto_torso');
-  const head = scene.add.image(2, -108, CONFIG.atlasKey, 'bluto_head');
+  // Yeni ahşap alt iskele platformuna ayak basacak şekilde (origin 0.5, 1.0)
+  const baseX = x - 10;
+  const baseY = y + 188;
+  const root = scene.add.container(baseX, baseY).setDepth(depth);
+  const sprite = scene.add.image(0, 0, CONFIG.atlasKey, 'bluto_idle')
+    .setOrigin(0.5, 1.0)
+    .setScale(1.0);
 
-  const armGroup = scene.add.container(10, -34);
-  const arm = scene.add.image(0, 0, CONFIG.atlasKey, 'bluto_arm').setOrigin(0.16, 0.5);
-  const hammer = scene.add.image(108, -10, CONFIG.atlasKey, 'bluto_hammer').setOrigin(0.14, 0.5).setAngle(-35);
-  armGroup.add([hammer, arm]);
-
-  // Sersemleme yıldızları
+  // Sersemleme dönen yıldızları
   const stunStars = [];
   for (let i = 0; i < 3; i++) {
-    const s = scene.add.image(0, -172, CONFIG.atlasKey, 'fx_star')
-      .setScale(0.65)
-      .setTint(0xffe047)
+    const s = scene.add.image(0, -215, CONFIG.atlasKey, 'fx_star')
+      .setScale(0.58)
       .setAlpha(0);
     stunStars.push(s);
   }
 
-  root.add([torso, head, armGroup, ...stunStars]);
+  root.add([sprite, ...stunStars]);
 
   let state = 'idle'; // idle | telegraph | slam | stunned
-  const baseX = x;
-  const baseY = y;
 
   return {
     root,
 
     setState(nextState) {
       state = nextState;
-      torso.clearTint();
+      sprite.clearTint();
+      scene.tweens.killTweensOf(root);
+      root.setAngle(0);
+
       if (state === 'telegraph') {
-        head.setFrame('bluto_head_angry');
-        torso.setTint(0xff9988);
+        sprite.setFrame('bluto_angry');
+        sprite.setTint(0xffb5a8);
       } else if (state === 'slam') {
-        head.setFrame('bluto_head_angry');
+        sprite.setFrame('bluto_slam');
         scene.tweens.add({
-          targets: armGroup,
-          angle: 42,
+          targets: sprite,
+          scaleX: 1.12,
+          scaleY: 0.9,
           duration: 110,
-          ease: 'Cubic.easeIn',
-          onComplete: () => {
-            scene.tweens.add({
-              targets: armGroup,
-              angle: -18,
-              duration: 280,
-              ease: 'Back.easeOut'
-            });
-          }
+          yoyo: true,
+          ease: 'Cubic.easeOut'
         });
       } else if (state === 'stunned') {
-        head.setFrame('bluto_head_stunned');
+        sprite.setFrame('bluto_stunned');
         scene.tweens.add({
           targets: root,
-          angle: -10,
-          duration: 150,
+          angle: -8,
+          duration: 160,
           yoyo: true,
           repeat: 3
         });
       } else {
-        head.setFrame('bluto_head');
-        root.setAngle(0);
+        sprite.setFrame('bluto_idle');
       }
     },
 
     update(dt, timeSec) {
       if (state === 'idle') {
-        root.x = baseX + Math.sin(timeSec * 1.4) * 14;
-        root.y = baseY + Math.abs(Math.sin(timeSec * 2.8)) * -4;
-        armGroup.angle = -24 + Math.sin(timeSec * 2.8) * 10;
-        head.y = -108 + Math.sin(timeSec * 3.1) * 2.5;
+        root.x = baseX + Math.sin(timeSec * 1.4) * 12;
+        root.y = baseY + Math.abs(Math.sin(timeSec * 2.8)) * -3;
+        const breath = 1 + Math.sin(timeSec * 3.1) * 0.02;
+        sprite.scaleY = breath;
+        sprite.scaleX = 1 / Math.sqrt(breath);
         stunStars.forEach((s) => s.setAlpha(0));
       } else if (state === 'telegraph') {
-        // Vurmadan önce kızarır, çekiç kaldırır ve titrer
-        root.x = baseX + 16 + (Math.random() * 10 - 5);
+        // Vurmadan hemen önce kızarır ve titrer
+        root.x = baseX + 12 + (Math.random() * 10 - 5);
         root.y = baseY + (Math.random() * 6 - 3);
-        armGroup.angle = Phaser.Math.Linear(armGroup.angle, -88, Math.min(1, dt * 8));
+        sprite.scaleX = 1.04;
+        sprite.scaleY = 1.04;
         stunStars.forEach((s) => s.setAlpha(0));
       } else if (state === 'stunned') {
-        root.x = baseX - 18 + Math.sin(timeSec * 6) * 4;
-        root.y = baseY + 6;
-        armGroup.angle = 32 + Math.sin(timeSec * 5) * 6;
+        root.x = baseX - 16 + Math.sin(timeSec * 6) * 4;
+        root.y = baseY + 4;
         stunStars.forEach((s, idx) => {
           const ang = timeSec * 4.5 + idx * ((Math.PI * 2) / 3);
           s.setAlpha(1);
-          s.setPosition(Math.cos(ang) * 48, -172 + Math.sin(ang) * 16);
+          s.setPosition(Math.cos(ang) * 48, -215 + Math.sin(ang) * 14);
           s.rotation = timeSec * 3;
         });
       } else {
-        root.x = baseX + 18;
+        root.x = baseX + 14;
         root.y = baseY;
         stunStars.forEach((s) => s.setAlpha(0));
       }

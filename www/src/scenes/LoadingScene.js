@@ -1,13 +1,13 @@
 /**
  * scenes/LoadingScene.js
- * Klasik yükleme ekranı: kodla çizilmiş Popeye + kayık + liman kapak görseli
- * siyah-beyaz başlar, tek texture atlas ve Web Audio SFX buffer'ları üretildikçe
- * soldan sağa doğru renklenir; %100 olunca araya ara ekran girmeden doğrudan MenuScene açılır.
+ * Klasik yükleme ekranı: üretilmiş 16:9 kapak görseli siyah-beyaz başlar;
+ * texture multi-atlas, gökyüzü ve Web Audio SFX buffer'ları yüklendikçe
+ * soldan sağa doğru renklenir; %100 olunca doğrudan MenuScene açılır.
  */
 
 import * as Phaser from 'phaser';
 import { CONFIG } from '../config.js';
-import { createArtBuildSteps } from '../art/index.js';
+import { queueGameAssets } from '../art/index.js';
 import { audioSystem } from '../systems/audio.js';
 import { bindResponsiveLayout } from '../systems/layout.js';
 import { t } from '../systems/i18n.js';
@@ -42,7 +42,6 @@ export class LoadingScene extends Phaser.Scene {
     }).setOrigin(0.5).setDepth(10);
 
     bindResponsiveLayout(this, (bounds) => {
-      // Kapak tüm geniş ekranı (20:9 dahil) siyah kenar bırakmadan doldursun
       const scaleCover = Math.max(bounds.width / this.coverTexW, bounds.height / this.coverTexH);
       this.coverBw.setScale(scaleCover);
       this.coverColor.setScale(scaleCover);
@@ -54,33 +53,58 @@ export class LoadingScene extends Phaser.Scene {
     this.workDone = false;
     this.transitioned = false;
 
-    this._runBuildPipeline();
+    this._startAssetAndAudioLoad();
   }
 
-  async _runBuildPipeline() {
-    const artSteps = createArtBuildSteps(this);
-    const totalSteps = artSteps.length + 1; // +1 Web Audio SFX render
+  _startAssetAndAudioLoad() {
+    const audioPromise = audioSystem.initBuffers().then(() => {
+      this.audioReady = true;
+      this._updateTargetProgress();
+    });
 
-    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    this.atlasProgress = 0;
+    this.atlasReady = false;
+    this.audioReady = false;
 
-    for (let i = 0; i < artSteps.length; i++) {
-      await nextFrame();
-      artSteps[i].run();
-      this.targetProgress = (i + 1) / totalSteps * 0.82;
+    queueGameAssets(this);
+
+    if (this.load.totalToLoad === 0) {
+      this.atlasProgress = 1;
+      this.atlasReady = true;
+      this._updateTargetProgress();
+    } else {
+      this.load.on('progress', (p) => {
+        this.atlasProgress = p;
+        this._updateTargetProgress();
+      });
+      this.load.once('complete', () => {
+        this.atlasProgress = 1;
+        this.atlasReady = true;
+        this._updateTargetProgress();
+      });
+      this.load.start();
     }
 
-    await nextFrame();
-    await audioSystem.initBuffers();
-    this.targetProgress = 1;
-    this.workDone = true;
+    Promise.resolve(audioPromise).catch(() => {
+      this.audioReady = true;
+      this._updateTargetProgress();
+    });
+  }
+
+  _updateTargetProgress() {
+    const audioPart = this.audioReady ? 0.25 : 0.08;
+    this.targetProgress = Math.min(1, this.atlasProgress * 0.75 + audioPart);
+    if (this.atlasReady && this.audioReady) {
+      this.targetProgress = 1;
+      this.workDone = true;
+    }
   }
 
   update(_time, delta) {
     if (this.transitioned) return;
     const dt = Math.min(0.05, delta / 1000);
 
-    // Pürüzsüz soldan sağa renklenme hızı
-    const speed = this.workDone ? 1.55 : 0.9;
+    const speed = this.workDone ? 1.65 : 0.95;
     this.visualProgress = Math.min(this.targetProgress, this.visualProgress + dt * speed);
 
     const cropW = Math.round(this.coverTexW * this.visualProgress);
@@ -92,7 +116,7 @@ export class LoadingScene extends Phaser.Scene {
     if (this.workDone && this.visualProgress >= 0.999) {
       this.transitioned = true;
       this.coverColor.setCrop(0, 0, this.coverTexW, this.coverTexH);
-      // Tamamen renklenince araya boş/ara ekran girmeden doğrudan Ana Menü
+      // Tamamen renklenince doğrudan Ana Menü açılır
       this.scene.start('MenuScene');
     }
   }

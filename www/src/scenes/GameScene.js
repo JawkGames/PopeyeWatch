@@ -979,7 +979,7 @@ export class GameScene extends Phaser.Scene {
       {
         title: t('tut_step_1_title'),
         body: t('tut_step_1_body'),
-        icons: ['ico_left', 'popeye_boat', 'ico_right']
+        icons: ['ico_left', 'popeye_idle', 'ico_right']
       },
       {
         title: t('tut_step_2_title'),
@@ -1008,8 +1008,8 @@ export class GameScene extends Phaser.Scene {
     const startIx = cx - ((step.icons.length - 1) * spacing) / 2;
     step.icons.forEach((frame, i) => {
       const sp = this.add.image(startIx + i * spacing, cy - 42, CONFIG.atlasKey, frame);
-      if (frame === 'popeye_boat') sp.setScale(0.65);
-      else if (frame === 'ico_left' || frame === 'ico_right') sp.setScale(1.2);
+      if (frame === 'popeye_idle') sp.setScale(0.62);
+      else if (frame === 'ico_left' || frame === 'ico_right') sp.setScale(1.1);
       else sp.setScale(0.95);
       iconNodes.push(sp);
     });

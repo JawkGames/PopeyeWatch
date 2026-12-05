@@ -5,9 +5,10 @@
  */
 
 export const CONFIG = {
-  surum: '1.0.0',
+  surum: '2.0.0',
   gameTitle: 'POPEYE WATCH',
   atlasKey: 'popeye-atlas',
+  assetsManifest: 'assets/manifest.json',
 
   // Temel güvenli tasarım alanı (16:9). Geniş ekranlarda arka plan yanlara uzar.
   designWidth: 1920,

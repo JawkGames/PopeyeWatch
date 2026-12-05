@@ -1,0 +1,601 @@
+{
+  "version": "2.0.0",
+  "atlasPages": 1,
+  "atlasJson": "assets/atlas.json",
+  "assets": [
+    {
+      "name": "popeye_idle",
+      "category": "characters",
+      "sheet": "A",
+      "file": "assets/characters/popeye_idle.png",
+      "width": 260,
+      "height": 260,
+      "inAtlas": true
+    },
+    {
+      "name": "popeye_catch",
+      "category": "characters",
+      "sheet": "A",
+      "file": "assets/characters/popeye_catch.png",
+      "width": 260,
+      "height": 260,
+      "inAtlas": true
+    },
+    {
+      "name": "popeye_sad",
+      "category": "characters",
+      "sheet": "A",
+      "file": "assets/characters/popeye_sad.png",
+      "width": 260,
+      "height": 260,
+      "inAtlas": true
+    },
+    {
+      "name": "popeye_spinach",
+      "category": "characters",
+      "sheet": "A",
+      "file": "assets/characters/popeye_spinach.png",
+      "width": 260,
+      "height": 260,
+      "inAtlas": true
+    },
+    {
+      "name": "popeye_punch",
+      "category": "characters",
+      "sheet": "A",
+      "file": "assets/characters/popeye_punch.png",
+      "width": 260,
+      "height": 260,
+      "inAtlas": true
+    },
+    {
+      "name": "popeye_move",
+      "category": "characters",
+      "sheet": "A",
+      "file": "assets/characters/popeye_move.png",
+      "width": 260,
+      "height": 260,
+      "inAtlas": true
+    },
+    {
+      "name": "olive_idle",
+      "category": "characters",
+      "sheet": "B",
+      "file": "assets/characters/olive_idle.png",
+      "width": 150,
+      "height": 200,
+      "inAtlas": true
+    },
+    {
+      "name": "olive_throw",
+      "category": "characters",
+      "sheet": "B",
+      "file": "assets/characters/olive_throw.png",
+      "width": 150,
+      "height": 200,
+      "inAtlas": true
+    },
+    {
+      "name": "olive_cheer",
+      "category": "characters",
+      "sheet": "B",
+      "file": "assets/characters/olive_cheer.png",
+      "width": 150,
+      "height": 200,
+      "inAtlas": true
+    },
+    {
+      "name": "olive_scared",
+      "category": "characters",
+      "sheet": "B",
+      "file": "assets/characters/olive_scared.png",
+      "width": 150,
+      "height": 200,
+      "inAtlas": true
+    },
+    {
+      "name": "bluto_idle",
+      "category": "characters",
+      "sheet": "B",
+      "file": "assets/characters/bluto_idle.png",
+      "width": 260,
+      "height": 230,
+      "inAtlas": true
+    },
+    {
+      "name": "bluto_angry",
+      "category": "characters",
+      "sheet": "B",
+      "file": "assets/characters/bluto_angry.png",
+      "width": 260,
+      "height": 230,
+      "inAtlas": true
+    },
+    {
+      "name": "bluto_slam",
+      "category": "characters",
+      "sheet": "B",
+      "file": "assets/characters/bluto_slam.png",
+      "width": 260,
+      "height": 230,
+      "inAtlas": true
+    },
+    {
+      "name": "bluto_stunned",
+      "category": "characters",
+      "sheet": "B",
+      "file": "assets/characters/bluto_stunned.png",
+      "width": 260,
+      "height": 230,
+      "inAtlas": true
+    },
+    {
+      "name": "item_bottle",
+      "category": "items",
+      "sheet": "C",
+      "file": "assets/items/item_bottle.png",
+      "width": 74,
+      "height": 118,
+      "inAtlas": true
+    },
+    {
+      "name": "item_pineapple",
+      "category": "items",
+      "sheet": "C",
+      "file": "assets/items/item_pineapple.png",
+      "width": 89,
+      "height": 122,
+      "inAtlas": true
+    },
+    {
+      "name": "item_hammer",
+      "category": "items",
+      "sheet": "C",
+      "file": "assets/items/item_hammer.png",
+      "width": 110,
+      "height": 114,
+      "inAtlas": true
+    },
+    {
+      "name": "item_anchor",
+      "category": "items",
+      "sheet": "C",
+      "file": "assets/items/item_anchor.png",
+      "width": 97,
+      "height": 118,
+      "inAtlas": true
+    },
+    {
+      "name": "item_spinach",
+      "category": "items",
+      "sheet": "C",
+      "file": "assets/items/item_spinach.png",
+      "width": 86,
+      "height": 120,
+      "inAtlas": true
+    },
+    {
+      "name": "item_bomb",
+      "category": "items",
+      "sheet": "C",
+      "file": "assets/items/item_bomb.png",
+      "width": 112,
+      "height": 118,
+      "inAtlas": true
+    },
+    {
+      "name": "ui_life_ok",
+      "category": "ui",
+      "sheet": "C",
+      "file": "assets/ui/ui_life_ok.png",
+      "width": 67,
+      "height": 60,
+      "inAtlas": true
+    },
+    {
+      "name": "ui_life_miss",
+      "category": "ui",
+      "sheet": "C",
+      "file": "assets/ui/ui_life_miss.png",
+      "width": 67,
+      "height": 60,
+      "inAtlas": true
+    },
+    {
+      "name": "fx_splash",
+      "category": "fx",
+      "sheet": "C",
+      "file": "assets/fx/fx_splash.png",
+      "width": 113,
+      "height": 108,
+      "inAtlas": true
+    },
+    {
+      "name": "fx_drop",
+      "category": "fx",
+      "sheet": "C",
+      "file": "assets/fx/fx_drop.png",
+      "width": 33,
+      "height": 48,
+      "inAtlas": true
+    },
+    {
+      "name": "fx_star",
+      "category": "fx",
+      "sheet": "C",
+      "file": "assets/fx/fx_star.png",
+      "width": 57,
+      "height": 58,
+      "inAtlas": true
+    },
+    {
+      "name": "fx_smoke",
+      "category": "fx",
+      "sheet": "C",
+      "file": "assets/fx/fx_smoke.png",
+      "width": 60,
+      "height": 53,
+      "inAtlas": true
+    },
+    {
+      "name": "fx_aura",
+      "category": "fx",
+      "sheet": "D",
+      "file": "assets/fx/fx_aura.png",
+      "width": 227,
+      "height": 230,
+      "inAtlas": true
+    },
+    {
+      "name": "fx_shockwave",
+      "category": "fx",
+      "sheet": "D",
+      "file": "assets/fx/fx_shockwave.png",
+      "width": 144,
+      "height": 147,
+      "inAtlas": true
+    },
+    {
+      "name": "fx_foam_ring",
+      "category": "fx",
+      "sheet": "D",
+      "file": "assets/fx/fx_foam_ring.png",
+      "width": 196,
+      "height": 82,
+      "inAtlas": true
+    },
+    {
+      "name": "fx_shadow",
+      "category": "fx",
+      "sheet": "D",
+      "file": "assets/fx/fx_shadow.png",
+      "width": 116,
+      "height": 36,
+      "inAtlas": true
+    },
+    {
+      "name": "env_lighthouse_beam",
+      "category": "env",
+      "sheet": "D",
+      "file": "assets/env/env_lighthouse_beam.png",
+      "width": 203,
+      "height": 180,
+      "inAtlas": true
+    },
+    {
+      "name": "env_cloud_1",
+      "category": "env",
+      "sheet": "D",
+      "file": "assets/env/env_cloud_1.png",
+      "width": 260,
+      "height": 124,
+      "inAtlas": true
+    },
+    {
+      "name": "env_cloud_2",
+      "category": "env",
+      "sheet": "D",
+      "file": "assets/env/env_cloud_2.png",
+      "width": 197,
+      "height": 130,
+      "inAtlas": true
+    },
+    {
+      "name": "env_gull_1",
+      "category": "env",
+      "sheet": "D",
+      "file": "assets/env/env_gull_1.png",
+      "width": 90,
+      "height": 59,
+      "inAtlas": true
+    },
+    {
+      "name": "env_gull_2",
+      "category": "env",
+      "sheet": "D",
+      "file": "assets/env/env_gull_2.png",
+      "width": 90,
+      "height": 52,
+      "inAtlas": true
+    },
+    {
+      "name": "env_ship_pier",
+      "category": "env",
+      "sheet": "E",
+      "file": "assets/env/env_ship_pier.png",
+      "width": 460,
+      "height": 633,
+      "inAtlas": true
+    },
+    {
+      "name": "env_lighthouse",
+      "category": "env",
+      "sheet": "E",
+      "file": "assets/env/env_lighthouse.png",
+      "width": 143,
+      "height": 340,
+      "inAtlas": true
+    },
+    {
+      "name": "env_distant_ship",
+      "category": "env",
+      "sheet": "E",
+      "file": "assets/env/env_distant_ship.png",
+      "width": 132,
+      "height": 128,
+      "inAtlas": true
+    },
+    {
+      "name": "env_sun",
+      "category": "env",
+      "sheet": "E",
+      "file": "assets/env/env_sun.png",
+      "width": 232,
+      "height": 250,
+      "inAtlas": true
+    },
+    {
+      "name": "env_sky",
+      "category": "env",
+      "sheet": "SKY",
+      "file": "assets/env/env_sky.png",
+      "width": 1680,
+      "height": 720,
+      "inAtlas": false
+    },
+    {
+      "name": "env_mountains",
+      "category": "env",
+      "sheet": "STRIPS",
+      "file": "assets/env/env_mountains.png",
+      "width": 800,
+      "height": 190,
+      "inAtlas": true
+    },
+    {
+      "name": "env_wave_back",
+      "category": "env",
+      "sheet": "STRIPS",
+      "file": "assets/env/env_wave_back.png",
+      "width": 512,
+      "height": 110,
+      "inAtlas": true
+    },
+    {
+      "name": "env_wave_mid",
+      "category": "env",
+      "sheet": "STRIPS",
+      "file": "assets/env/env_wave_mid.png",
+      "width": 512,
+      "height": 120,
+      "inAtlas": true
+    },
+    {
+      "name": "env_wave_front",
+      "category": "env",
+      "sheet": "STRIPS",
+      "file": "assets/env/env_wave_front.png",
+      "width": 512,
+      "height": 130,
+      "inAtlas": true
+    },
+    {
+      "name": "ui_btn_gold",
+      "category": "ui",
+      "sheet": "F",
+      "file": "assets/ui/ui_btn_gold.png",
+      "width": 252,
+      "height": 96,
+      "inAtlas": true
+    },
+    {
+      "name": "ui_btn_green",
+      "category": "ui",
+      "sheet": "F",
+      "file": "assets/ui/ui_btn_green.png",
+      "width": 252,
+      "height": 96,
+      "inAtlas": true
+    },
+    {
+      "name": "ui_btn_blue",
+      "category": "ui",
+      "sheet": "F",
+      "file": "assets/ui/ui_btn_blue.png",
+      "width": 252,
+      "height": 96,
+      "inAtlas": true
+    },
+    {
+      "name": "ui_btn_red",
+      "category": "ui",
+      "sheet": "F",
+      "file": "assets/ui/ui_btn_red.png",
+      "width": 250,
+      "height": 96,
+      "inAtlas": true
+    },
+    {
+      "name": "ui_btn_dark",
+      "category": "ui",
+      "sheet": "F",
+      "file": "assets/ui/ui_btn_dark.png",
+      "width": 250,
+      "height": 96,
+      "inAtlas": true
+    },
+    {
+      "name": "ui_round_blue",
+      "category": "ui",
+      "sheet": "F",
+      "file": "assets/ui/ui_round_blue.png",
+      "width": 118,
+      "height": 120,
+      "inAtlas": true
+    },
+    {
+      "name": "ui_round_gold",
+      "category": "ui",
+      "sheet": "F",
+      "file": "assets/ui/ui_round_gold.png",
+      "width": 118,
+      "height": 120,
+      "inAtlas": true
+    },
+    {
+      "name": "ui_round_green",
+      "category": "ui",
+      "sheet": "F",
+      "file": "assets/ui/ui_round_green.png",
+      "width": 118,
+      "height": 120,
+      "inAtlas": true
+    },
+    {
+      "name": "ui_round_red",
+      "category": "ui",
+      "sheet": "F",
+      "file": "assets/ui/ui_round_red.png",
+      "width": 118,
+      "height": 120,
+      "inAtlas": true
+    },
+    {
+      "name": "ui_panel",
+      "category": "ui",
+      "sheet": "F",
+      "file": "assets/ui/ui_panel.png",
+      "width": 413,
+      "height": 340,
+      "inAtlas": true
+    },
+    {
+      "name": "ui_badge",
+      "category": "ui",
+      "sheet": "F",
+      "file": "assets/ui/ui_badge.png",
+      "width": 197,
+      "height": 88,
+      "inAtlas": true
+    },
+    {
+      "name": "ico_left",
+      "category": "ui",
+      "sheet": "G",
+      "file": "assets/ui/ico_left.png",
+      "width": 64,
+      "height": 64,
+      "inAtlas": true
+    },
+    {
+      "name": "ico_right",
+      "category": "ui",
+      "sheet": "G",
+      "file": "assets/ui/ico_right.png",
+      "width": 64,
+      "height": 64,
+      "inAtlas": true
+    },
+    {
+      "name": "ico_pause",
+      "category": "ui",
+      "sheet": "G",
+      "file": "assets/ui/ico_pause.png",
+      "width": 64,
+      "height": 64,
+      "inAtlas": true
+    },
+    {
+      "name": "ico_fullscreen",
+      "category": "ui",
+      "sheet": "G",
+      "file": "assets/ui/ico_fullscreen.png",
+      "width": 64,
+      "height": 64,
+      "inAtlas": true
+    },
+    {
+      "name": "ico_fullscreen_exit",
+      "category": "ui",
+      "sheet": "G",
+      "file": "assets/ui/ico_fullscreen_exit.png",
+      "width": 64,
+      "height": 64,
+      "inAtlas": true
+    },
+    {
+      "name": "ico_settings",
+      "category": "ui",
+      "sheet": "G",
+      "file": "assets/ui/ico_settings.png",
+      "width": 64,
+      "height": 64,
+      "inAtlas": true
+    },
+    {
+      "name": "ico_punch",
+      "category": "ui",
+      "sheet": "G",
+      "file": "assets/ui/ico_punch.png",
+      "width": 64,
+      "height": 64,
+      "inAtlas": true
+    },
+    {
+      "name": "ico_sound",
+      "category": "ui",
+      "sheet": "G",
+      "file": "assets/ui/ico_sound.png",
+      "width": 64,
+      "height": 64,
+      "inAtlas": true
+    },
+    {
+      "name": "ico_music",
+      "category": "ui",
+      "sheet": "G",
+      "file": "assets/ui/ico_music.png",
+      "width": 64,
+      "height": 64,
+      "inAtlas": true
+    },
+    {
+      "name": "ui_logo",
+      "category": "ui",
+      "sheet": "LOGO",
+      "file": "assets/ui/ui_logo.png",
+      "width": 760,
+      "height": 322,
+      "inAtlas": true
+    },
+    {
+      "name": "cover",
+      "category": "ui",
+      "sheet": "COVER",
+      "file": "assets/ui/cover.png",
+      "width": 1280,
+      "height": 720,
+      "inAtlas": false
+    }
+  ]
+}

@@ -34,13 +34,13 @@ export class MenuScene extends Phaser.Scene {
     this.popeye = createPopeyeRig(this, 1140, CONFIG.lanes.boatY, 80);
 
     // 3D Parlayan Oyun Logosu
-    this.logo = this.add.image(CONFIG.designWidth / 2 + 120, 200, CONFIG.atlasKey, 'ui_logo')
+    this.logo = this.add.image(CONFIG.designWidth / 2 + 120, 184, CONFIG.atlasKey, 'ui_logo')
       .setDepth(180)
-      .setScale(0.96);
+      .setScale(0.82);
 
     this.tweens.add({
       targets: this.logo,
-      y: 212,
+      y: 196,
       duration: 1800,
       yoyo: true,
       repeat: -1,
