@@ -2,7 +2,7 @@
 
 1981 yapımı klasik **Popeye** el konsolu oyununun (kayıkta düşen eşyaları yakalama), **Phaser 4** ve saf JavaScript (ES Modules) ile modern mobil oyun kalitesinde yeniden yorumlanmış hali.
 
-- **Sürüm:** `2.0.0` (`www/src/config.js` -> `CONFIG.surum`)
+- **Sürüm:** `2.0.1` (`www/src/config.js` -> `CONFIG.surum`)
 - **Paket Adı (Önerilen):** `com.jawk.popeyewatch`
 - **Görsel & Ses:** Tüm 2.5D görseller Gemini yapay zeka görsel üretimi ile toplu sprite sayfaları olarak üretilip şeffaf PNG'lere kesilmiş ve tek texture multi-atlas (`www/assets/atlas.json` + `atlas-0.png`) hâlinde paketlenmiştir. Tüm ses efektleri `OfflineAudioContext` ile `AudioBuffer`'lara, müzikler ise Web Audio sekanslayıcıyla sıfırdan üretilir.
 

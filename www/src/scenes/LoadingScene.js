@@ -66,9 +66,12 @@ export class LoadingScene extends Phaser.Scene {
     this.atlasReady = false;
     this.audioReady = false;
 
+    this.load.setCORS('anonymous');
     queueGameAssets(this);
 
-    if (this.load.totalToLoad === 0) {
+    // Not: Phaser'da totalToLoad ancak load.start() sonrasi guncellenir;
+    // kuyruktaki dosya sayisi load.list.size ile kontrol edilmelidir.
+    if (this.load.list.size === 0) {
       this.atlasProgress = 1;
       this.atlasReady = true;
       this._updateTargetProgress();
@@ -76,6 +79,9 @@ export class LoadingScene extends Phaser.Scene {
       this.load.on('progress', (p) => {
         this.atlasProgress = p;
         this._updateTargetProgress();
+      });
+      this.load.on('loaderror', (file) => {
+        console.error('[LoadingScene] Dosya yuklenemedi:', file && file.key, file && file.src);
       });
       this.load.once('complete', () => {
         this.atlasProgress = 1;

@@ -15,6 +15,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   preload() {
+    this.load.setCORS('anonymous');
     queueCoverAsset(this);
   }
 
