@@ -2,7 +2,7 @@
 
 1981 yapımı klasik **Popeye** el konsolu oyununun (kayıkta düşen eşyaları yakalama), **Phaser 4** ve saf JavaScript (ES Modules) ile modern mobil oyun kalitesinde yeniden yorumlanmış hali.
 
-- **Sürüm:** `2.2.1` (`www/src/config.js` -> `CONFIG.surum`)
+- **Sürüm:** `2.2.2` (`www/src/config.js` -> `CONFIG.surum`)
 - **Paket Adı (Önerilen):** `com.jawk.popeyewatch`
 - **Görsel & Ses:** Tüm 2.5D görseller Gemini yapay zeka görsel üretimi ile toplu sprite sayfaları olarak üretilip şeffaf PNG'lere kesilmiş ve tek texture multi-atlas (`www/assets/atlas.json` + `atlas-0.png`) hâlinde paketlenmiştir. Tüm ses efektleri `OfflineAudioContext` ile `AudioBuffer`'lara, müzikler ise Web Audio sekanslayıcıyla sıfırdan üretilir.
 
@@ -11,6 +11,8 @@
 > **Reklam (v2.1.8):** Gerçek AdMob ID'leri `config.js` → `ads` içinde (uygulama `~9323729669`, geçiş `watchgecis`, ödüllü `watchodullu`); test modu kapalı. Pipo dumanı içerik derecelendirmesi için kaldırıldı.
 
 > **v2.2.0 Adil düşüş:** `_isLaneFair` / `_pickFairLane` (GameScene): iyi eşya ile zararlı aynı şeride `lanes.sameLaneHarmfulGapMs` içinde düşmez; aynı anlarda düşen iyi eşyalar `lanes.reachMsPerLane` ile yetişilebilir şeritlerde olur; Bluto fırtınası yan yana şeritlere yağar. Yakalama alanı kaldırılmış ellerden kayığın altına kadar. Ekranın sol/sağ yarısına dokunur dokunmaz kayık hareket eder.
+
+> **İkon ve mağaza (v2.2.2):** Oyun ikonu `www/assets/icon/` (icon-512.png şeffaf yuvarlak köşeli, icon-512-square.png kenarları dolu; Android launcher ikonu AAB'de bundan üretilir). Play mağaza görselleri `magaza/PopeyeWatch_PlayStore.zip` içinde.
 
 > **Proje Çalışma Notları:** Bu repoda değişiklikler görsel kontrol yapılmadan yapılıyor, hataları kullanıcı bildiriyor. Üretilen ve kullanılan tüm karakter/parça görselleri ortalanmış, sağa bakan, dik duran çizimlerdir.
 
