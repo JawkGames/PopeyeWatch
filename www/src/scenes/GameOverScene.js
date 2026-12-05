@@ -91,7 +91,7 @@ export class GameOverScene extends Phaser.Scene {
     }
 
     // Ödüllü reklamla devam et (oyun başına 1 kez)
-    let nextBtnY = cy + 92;
+    let nextBtnY = cy + 78;
     if (this.canContinueWithAd) {
       this.adBusy = false;
       this.adBtn = createButton(this, {
@@ -99,9 +99,9 @@ export class GameOverScene extends Phaser.Scene {
         y: nextBtnY,
         variant: 'green',
         label: t('watch_ad_continue'),
-        fontSize: 25,
-        scaleX: 1.54,
-        scaleY: 0.92,
+        fontSize: 23,
+        scaleX: 1.46,
+        scaleY: 0.84,
         onClick: async () => {
           if (this.adBusy) return;
           this.adBusy = true;
@@ -119,18 +119,18 @@ export class GameOverScene extends Phaser.Scene {
           }
         }
       });
-      nextBtnY += 110;
+      nextBtnY += 98;
     }
 
     // Tekrar Oyna & Ana Menü yan yana
     createButton(this, {
-      x: cx - 156,
+      x: cx - 130,
       y: nextBtnY,
       variant: 'gold',
       label: t('play_again'),
-      fontSize: 26,
-      scaleX: 1.02,
-      scaleY: 0.92,
+      fontSize: 23,
+      scaleX: 0.9,
+      scaleY: 0.84,
       onClick: async () => {
         await adsSystem.onGameFinished();
         this.scene.stop();
@@ -140,13 +140,13 @@ export class GameOverScene extends Phaser.Scene {
     });
 
     createButton(this, {
-      x: cx + 156,
+      x: cx + 130,
       y: nextBtnY,
       variant: 'blue',
       label: t('main_menu'),
-      fontSize: 26,
-      scaleX: 1.02,
-      scaleY: 0.92,
+      fontSize: 23,
+      scaleX: 0.9,
+      scaleY: 0.84,
       onClick: async () => {
         await adsSystem.onGameFinished();
         this.scene.stop();
