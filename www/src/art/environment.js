@@ -6,7 +6,6 @@
  */
 
 import {
-  pixelizeCanvas,
   OUTLINE_COLOR,
   roundRectPath,
   drawSphere3D,
@@ -258,17 +257,6 @@ export function buildEnvironmentArt(packer) {
   };
   packer.addSprite('env_gull_1', 64, 42, (ctx, w, h) => drawGull(ctx, w, h, true));
   packer.addSprite('env_gull_2', 64, 42, (ctx, w, h) => drawGull(ctx, w, h, false));
-
-  // Güneş (basamaklı piksel hale)
-  packer.addSprite('env_sun', 348, 348, (ctx, w, h) => {
-    const rings = [[170, 'rgba(255,230,122,0.22)'], [112, 'rgba(255,241,168,0.42)'], [68, 'rgba(255,251,224,1)']];
-    for (const [r, col] of rings) {
-      ctx.fillStyle = col;
-      ctx.beginPath();
-      ctx.arc(w / 2, h / 2, r, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  });
 
   // 7) UZAK DAĞLAR + LİMAN SİLUETİ (yatay tekrarlanabilir)
   packer.addSprite('env_mountains', 800, 190, (ctx, w, h) => {
@@ -560,17 +548,6 @@ export function generateCoverTextures(scene) {
   ctx.restore();
 
   colorTex.refresh();
-
-  // Kapağı da piksel arta çevir (kapak 1280 genişlikte: 2 px = oyundaki 3 px)
-  const small = document.createElement('canvas');
-  small.width = W / 2; small.height = H / 2;
-  small.getContext('2d', { willReadFrequently: true }).drawImage(colorTex.getSourceImage(), 0, 0, W / 2, H / 2);
-  pixelizeCanvas(small, { colors: 40 });
-  ctx.save();
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(small, 0, 0, W, H);
-  ctx.restore();
 
   // Siyah-beyaz (grayscale) kopyasını piksellerden üret
   const bwTex = scene.textures.createCanvas('cover-bw', W, H);

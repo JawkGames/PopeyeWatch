@@ -12,7 +12,6 @@ import {
   drawWoodPlank,
   drawSpecular
 } from './palette-utils.js';
-import { POPEYE_HEADS, POPEYE_HEAD_PALETTE } from './popeye-head.js';
 
 function drawPopeyeFaceBase(ctx, cx, cy, mood = 'idle') {
   // Boyun / çene tabanı (Popeye'ın ikonik büyük yuvarlak çenesi, sağa bakan profil)
@@ -174,11 +173,15 @@ function drawPopeyeFaceBase(ctx, cx, cy, mood = 'idle') {
 
 export function buildCharacterArt(packer) {
   // --- POPEYE ---
-  // Kafa: elle çizilmiş piksel haritası (boyun ekseni sprite ortasında)
-  const headOpts = { dx: 9, dy: 6 };
-  packer.addPixelMap('popeye_head', 150, 132, POPEYE_HEADS.idle, POPEYE_HEAD_PALETTE, headOpts);
-  packer.addPixelMap('popeye_head_sad', 150, 132, POPEYE_HEADS.sad, POPEYE_HEAD_PALETTE, headOpts);
-  packer.addPixelMap('popeye_head_power', 150, 132, POPEYE_HEADS.power, POPEYE_HEAD_PALETTE, headOpts);
+  packer.addSprite('popeye_head', 140, 132, (ctx, w, h) => {
+    drawPopeyeFaceBase(ctx, w / 2 - 4, h / 2 + 10, 'idle');
+  });
+  packer.addSprite('popeye_head_sad', 140, 132, (ctx, w, h) => {
+    drawPopeyeFaceBase(ctx, w / 2 - 4, h / 2 + 10, 'sad');
+  });
+  packer.addSprite('popeye_head_power', 140, 132, (ctx, w, h) => {
+    drawPopeyeFaceBase(ctx, w / 2 - 4, h / 2 + 10, 'power');
+  });
 
   // Pipo (sağa doğru uzanan mısır koçanı pipo)
   packer.addSprite('popeye_pipe', 66, 44, (ctx) => {

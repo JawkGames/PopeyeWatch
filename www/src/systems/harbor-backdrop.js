@@ -25,26 +25,24 @@ export class HarborBackdrop {
 
   _buildSkyAndSun() {
     // Geniş ekranlar (-900..2820, -300..1400) için Graphics ile tek seferlik gökyüzü + derin deniz zemini
-    // Piksel art: gradyan yerine düz renk bantları
     const g = this.scene.add.graphics().setDepth(0);
-    const bands = (y0, y1, top, bot, bandH) => {
-      const n = Math.ceil((y1 - y0) / bandH);
-      for (let i = 0; i < n; i++) {
-        const t = n > 1 ? i / (n - 1) : 0;
-        const c = [16, 8, 0].reduce((acc, sh) => {
-          const a = (top >> sh) & 255, b = (bot >> sh) & 255;
-          return acc | (Math.round(a + (b - a) * t) << sh);
-        }, 0);
-        g.fillStyle(c, 1);
-        g.fillRect(-1000, y0 + i * bandH, 3920, bandH + 1);
-      }
-    };
-    bands(-400, 480, 0x1f9aff, 0x8be0ff, 48);
-    bands(480, 744, 0x8be0ff, 0xfff1b8, 33);
-    // Deniz temel rengi (dalgaların arkası + altı)
-    bands(744, 1480, 0x1890d8, 0x073b6e, 60);
+    g.fillGradientStyle(0x1f9aff, 0x1f9aff, 0x8be0ff, 0x8be0ff, 1);
+    g.fillRect(-1000, -400, 3920, 880);
+    g.fillGradientStyle(0x8be0ff, 0x8be0ff, 0xfff1b8, 0xfff1b8, 1);
+    g.fillRect(-1000, 440, 3920, 320);
 
-    this.scene.add.image(1490, 210, CONFIG.atlasKey, 'env_sun').setDepth(2);
+    // Deniz temel gradyanı (dalgaların arkası + altı)
+    g.fillGradientStyle(0x1890d8, 0x1890d8, 0x073b6e, 0x073b6e, 1);
+    g.fillRect(-1000, 740, 3920, 740);
+
+    // Parlayan güneş + yumuşak hale
+    const sunG = this.scene.add.graphics().setDepth(2);
+    sunG.fillStyle(0xffe67a, 0.22);
+    sunG.fillCircle(1490, 210, 170);
+    sunG.fillStyle(0xfff1a8, 0.36);
+    sunG.fillCircle(1490, 210, 112);
+    sunG.fillStyle(0xfffbe0, 0.96);
+    sunG.fillCircle(1490, 210, 68);
   }
 
   _buildMountainsAndHarbor() {
@@ -55,7 +53,8 @@ export class HarborBackdrop {
 
     // Sağda uzakta küçük gemi silueti
     this.distantShip = this.scene.add.image(1545, 704, CONFIG.atlasKey, 'env_distant_ship')
-      .setDepth(15);
+      .setDepth(15)
+      .setScale(0.92);
 
     // Sağda deniz feneri + dönen ışık huzmesi
     this.lighthouseBeam = this.scene.add.image(1788, 534, CONFIG.atlasKey, 'env_lighthouse_beam')
@@ -64,7 +63,8 @@ export class HarborBackdrop {
       .setAlpha(0.72);
 
     this.lighthouse = this.scene.add.image(1790, 634, CONFIG.atlasKey, 'env_lighthouse')
-      .setDepth(17);
+      .setDepth(17)
+      .setScale(0.95);
   }
 
   _buildCloudsAndGulls() {
