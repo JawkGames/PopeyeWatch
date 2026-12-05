@@ -3,7 +3,8 @@
  * Capacitor AdMob reklam modülü.
  * - Uygulamada (Capacitor): gerçek @capacitor-community/admob eklentisini çağırır.
  * - Tarayıcıda: reklam çağrılarını sessizce simüle eder.
- * Tüm reklam ID'leri config.js içinde tek merkezde tutulur (şu an TEST ID'leridir).
+ * Tüm reklam ID'leri config.js içinde tek merkezde tutulur.
+ * AB kullanıcıları için Google UMP izin formu açılışta (gerekiyorsa) gösterilir.
  */
 
 import { CONFIG } from '../config.js';
@@ -18,7 +19,22 @@ class AdsSystem {
   }
 
   _getPlugin() {
-    return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+    // lib/admob.js (IIFE) eklentiyi window.capacitorStripe altına koyar; Capacitor.Plugins de denenir
+    return (window.capacitorStripe && window.capacitorStripe.AdMob)
+      || (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob)
+      || null;
+  }
+
+  /** AB/İngiltere kullanıcıları için GDPR izin formu (Google UMP). Gerekmiyorsa hiçbir şey göstermez. */
+  async _requestConsent(AdMob) {
+    try {
+      const info = await AdMob.requestConsentInfo();
+      if (info && info.isConsentFormAvailable && info.status === 'REQUIRED') {
+        await AdMob.showConsentForm();
+      }
+    } catch (err) {
+      console.warn('[ads] İzin formu hatası:', err);
+    }
   }
 
   async init() {
@@ -38,6 +54,7 @@ class AdsSystem {
       await AdMob.initialize({
         initializeForTesting: CONFIG.ads.isTestMode
       });
+      await this._requestConsent(AdMob);
       this.preloadInterstitial();
       this.preloadRewarded();
     } catch (err) {

@@ -249,3 +249,10 @@ cd android
 
 ## v2.3.1
 - Ayarlar > Dil: 16 dilin ızgara halinde listelendiği seçim penceresi.
+
+## v2.4.0 – Android (AAB)
+- Capacitor 8 + AdMob: `scripts/hazirla.js`, `.github/workflows/derle.yml`, simgeler `android-res/`.
+- Derleme: `git push origin main:mobil` → GitHub Actions APK + imzalı AAB üretir, "son" sürüm sayfasına koyar.
+- Phaser, Capacitor ve AdMob uygulamanın içine gömülür (internetsiz açılır).
+- AB için Google UMP reklam izin formu (ads.js).
+
